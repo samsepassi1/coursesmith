@@ -9,3 +9,4 @@ demo-out/
 .DS_Store
 .vercel
 .env*
+.tmp-screenshots/
