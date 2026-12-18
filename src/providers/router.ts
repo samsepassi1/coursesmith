@@ -1,7 +1,6 @@
 import type {
   ModelRequest,
   ModelResponse,
-  ModelRole,
   ProviderAdapter,
   ProviderHealth,
   ProviderId,
@@ -9,12 +8,12 @@ import type {
 } from "./types.js";
 
 export const DEFAULT_ROLE_ROUTING: RoleRoutingTable = {
-  planner: ["claude", "openai", "gemini", "grok", "mock"],
-  researcher: ["gemini", "grok", "openai", "claude", "mock"],
-  author: ["openai", "claude", "gemini", "grok", "mock"],
-  visual_animator: ["gemini", "claude", "openai", "mock"],
-  critic: ["claude", "openai", "gemini", "mock"],
-  narrator_script: ["openai", "claude", "mock"],
+  planner: ["claude", "openai-compat", "openai", "gemini", "grok", "mock"],
+  researcher: ["gemini", "openai-compat", "grok", "openai", "claude", "mock"],
+  author: ["openai", "openai-compat", "claude", "gemini", "grok", "mock"],
+  visual_animator: ["gemini", "openai-compat", "claude", "openai", "mock"],
+  critic: ["claude", "openai-compat", "openai", "gemini", "mock"],
+  narrator_script: ["openai", "openai-compat", "claude", "mock"],
 };
 
 /**
@@ -42,10 +41,16 @@ export class ModelRoleRouter {
 
   async complete(
     request: ModelRequest,
-    options?: { allowMockFallback?: boolean }
+    options?: { allowMockFallback?: boolean; preferredProvider?: ProviderId }
   ): Promise<ModelResponse> {
     const allowMock = options?.allowMockFallback ?? false;
-    const candidates = this.routing[request.role] ?? ["mock"];
+    const baseCandidates = this.routing[request.role] ?? ["mock"];
+    const candidates = options?.preferredProvider
+      ? [
+          options.preferredProvider,
+          ...baseCandidates.filter((p) => p !== options.preferredProvider),
+        ]
+      : baseCandidates;
     const errors: string[] = [];
 
     for (const providerId of candidates) {

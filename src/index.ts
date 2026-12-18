@@ -7,5 +7,6 @@ export * from "./gates/engine.js";
 export * from "./pipeline/store.js";
 export * from "./pipeline/budget.js";
 export * from "./pipeline/dag.js";
+export * from "./pipeline/generate.js";
 export * from "./renderer/static.js";
 export * from "./web/app.js";

@@ -9,6 +9,8 @@ import {
   BudgetExceededError,
   BudgetLedger,
   DagOrchestrator,
+  extractJson,
+  generateCourse,
   MockProviderAdapter,
   ModelRoleRouter,
   renderCourseHtml,
@@ -28,10 +30,16 @@ test("sample-course.json passes all validation gates", () => {
   assert.equal(report.hardFailures.length, 0);
 });
 
+test("extractJson parses plain JSON, markdown-fenced JSON, and prose-wrapped JSON", () => {
+  assert.deepEqual(extractJson('{"ok":true}'), { ok: true });
+  assert.deepEqual(extractJson('Here is the JSON:\n```json\n{"a": 1}\n```'), { a: 1 });
+  assert.deepEqual(extractJson('Sure! {"x": "y"} hope that helps.'), { x: "y" });
+});
+
 test("quiz balance gate catches skewed 'mostly B' answers and shuffleCourseQuizzes fixes it deterministically", () => {
   const skewed: CourseIR = structuredClone(sampleCourse);
   for (const q of skewed.modules[0].quiz) {
-    q.correctIndex = 1; // 100% B bias
+    q.correctIndex = 1;
   }
   const before = runValidationGates(skewed);
   assert.equal(before.passed, false);
@@ -56,14 +64,16 @@ test("media-url gate blocks non-allowlisted hosts and ADHD gate blocks overly lo
   assert.ok(report.hardFailures.some((f) => f.gate === "media-url"));
 });
 
-test("deterministic static renderer produces byte-identical HTML with ADHD & audio features", () => {
+test("deterministic static renderer produces byte-identical HTML with ADHD, quiz check, flashcard & audio features", () => {
   const html1 = renderCourseHtml(sampleCourse);
   const html2 = renderCourseHtml(sampleCourse);
   assert.equal(html1, html2);
   assert.ok(html1.includes("Focus Mode"));
   assert.ok(html1.includes("Enable Sound"));
   assert.ok(html1.includes("Confidence:"));
+  assert.ok(html1.includes("Check Answer"));
   assert.ok(html1.includes("Reveal Worked Answer"));
+  assert.ok(html1.includes("flashcard-btn"));
 });
 
 test("DAG orchestrator caches completed nodes on resume and enforces budget cap", async () => {
@@ -99,15 +109,115 @@ test("DAG orchestrator caches completed nodes on resume and enforces budget cap"
     assert.equal(first.executed, 2);
     assert.equal(first.cacheHits, 0);
 
-    // Second run should hit cache for both nodes without re-executing
     const second = await dag.run("r1", "raft", "core/general", nodes);
     assert.equal(second.executed, 0);
     assert.equal(second.cacheHits, 2);
     assert.equal(runs, 2);
 
-    // Budget cap enforcement
     const tightBudget = new BudgetLedger(0.1);
     assert.throws(() => tightBudget.record(0.25), BudgetExceededError);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("generateCourse runs multi-stage pipeline with JSON repair retry and caches on resume", async () => {
+  const tmp = mkdtempSync(join(tmpdir(), "cs-gen-"));
+  try {
+    let outlineCalls = 0;
+    const fakeLiveAdapter: ProviderAdapter = {
+      id: "openai-compat",
+      model: "fake-live-v1",
+      mode: "api",
+      healthCheck: async () => ({
+        provider: "openai-compat",
+        available: true,
+        mode: "api",
+        detail: "ok",
+      }),
+      complete: async (req) => {
+        if (req.role === "planner") {
+          outlineCalls++;
+          if (outlineCalls === 1) {
+            return {
+              provider: "openai-compat",
+              model: "fake-live-v1",
+              text: "not valid json",
+              inputTokens: 10,
+              outputTokens: 5,
+              costUsd: 0.001,
+            };
+          }
+          return {
+            provider: "openai-compat",
+            model: "fake-live-v1",
+            text: `\`\`\`json
+{
+  "title": "QUIC Deep Dive",
+  "subtitle": "Fast transport over UDP",
+  "audience": "Engineers",
+  "estimatedMinutes": 20,
+  "modules": [
+    {"id": "m1", "title": "1. UDP Foundations", "bloomLevel": "understand", "tldr": "Why QUIC moves transport to UDP.", "keyPoints": ["No TCP head-of-line blocking", "Built-in TLS 1.3"]},
+    {"id": "m2", "title": "2. Connection Migration", "bloomLevel": "apply", "tldr": "Connection IDs survive IP changes.", "keyPoints": ["Wi-Fi to 5G handoff", "Independent streams"]}
+  ]
+}
+\`\`\``,
+            inputTokens: 100,
+            outputTokens: 120,
+            costUsd: 0.002,
+          };
+        }
+        return {
+          provider: "openai-compat",
+          model: "fake-live-v1",
+          text: JSON.stringify({
+            lessons: [
+              {
+                title: "Transport Mechanics",
+                tldr: "Multiplexed streams avoid stalling.",
+                keyPoints: ["Stream IDs isolate packet loss", "1-RTT and 0-RTT handshakes"],
+                body: "QUIC implements independent byte streams over UDP so a lost packet in one stream never stalls delivery of frames belonging to other streams.",
+                narration: { cues: [{ slide: 1, text: "QUIC avoids TCP head-of-line blocking.", pauseMs: 400 }] },
+                media: [{ kind: "manim-spec", title: "Packet Lanes", sceneSpec: "Animate 3 streams over UDP." }],
+                exercise: { prompt: "Why UDP?", hint: "OS kernel middleboxes", workedAnswer: "UDP passes through NATs and lets QUIC evolve in user space." },
+              },
+            ],
+            quiz: [
+              { question: "Which layer does QUIC run over?", options: ["UDP", "ICMP", "ARP", "SMTP"], correctIndex: 0, explanation: "QUIC runs over UDP.", bloomLevel: "remember" },
+              { question: "Which TLS version is built into QUIC?", options: ["TLS 1.3", "SSL 3.0", "TLS 1.0", "None"], correctIndex: 0, explanation: "TLS 1.3 is integrated.", bloomLevel: "remember" },
+            ],
+            flashcards: [{ front: "0-RTT", back: "Zero round-trip resumption." }],
+          }),
+          inputTokens: 120,
+          outputTokens: 180,
+          costUsd: 0.003,
+        };
+      },
+    };
+
+    const router = new ModelRoleRouter([fakeLiveAdapter]);
+    const first = await generateCourse({
+      topic: "How HTTP/3 and QUIC Work",
+      outDir: tmp,
+      moduleCount: 2,
+      router,
+      preferredProvider: "openai-compat",
+    });
+    assert.equal(first.course.modules.length, 2);
+    assert.equal(first.executed, 4);
+    assert.equal(outlineCalls, 2); // 1 malformed + 1 repaired
+    assert.equal(runValidationGates(first.course).passed, true);
+
+    const resumed = await generateCourse({
+      topic: "How HTTP/3 and QUIC Work",
+      outDir: tmp,
+      moduleCount: 2,
+      router,
+      preferredProvider: "openai-compat",
+    });
+    assert.equal(resumed.executed, 0);
+    assert.equal(resumed.cacheHits, 4);
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
