@@ -63,6 +63,7 @@ export interface GenerateCourseOptions {
   outDir: string;
   packId?: string;
   moduleCount?: number;
+  level?: "intro" | "intermediate" | "advanced";
   budgetUsd?: number;
   seed?: number;
   useMock?: boolean;
@@ -483,6 +484,7 @@ export async function generateCourse(
   options: GenerateCourseOptions
 ): Promise<GenerateCourseResult> {
   const packId = options.packId ?? "core/general";
+  const level = options.level ?? "intermediate";
   const moduleCount = Math.max(1, Math.min(6, options.moduleCount ?? 2));
   const seed = options.seed ?? 42;
   const budgetCap = options.budgetUsd ?? 1.0;
@@ -546,13 +548,13 @@ export async function generateCourse(
     {
       id: "outline",
       deps: [],
-      cacheInput: { topic: options.topic, packId, moduleCount, v: 2 },
+      cacheInput: { topic: options.topic, packId, moduleCount, level, v: 2 },
       run: async () => {
         const result = await completeJsonWithRepair<Omit<OutlineArtifact, "provider" | "model">>(
           options.router,
           "planner",
           "You are an expert instructional designer using ADDIE and Bloom's Taxonomy. Output ONLY strict JSON. Never emit HTML.",
-          `Design a ${moduleCount}-module ADHD-friendly visual course syllabus on "${options.topic}".
+          `Design a ${moduleCount}-module ADHD-friendly visual course syllabus on "${options.topic}" tailored for a "${level}" level learner.
 Return JSON with exact keys:
 {
   "title": "concise title <= 100 chars",
@@ -591,7 +593,7 @@ Include exactly ${moduleCount} modules. For researchSources, only include real h
     nodes.push({
       id: nodeId,
       deps: ["outline"],
-      cacheInput: { topic: options.topic, packId, moduleIndex: i, v: 2 },
+      cacheInput: { topic: options.topic, packId, moduleIndex: i, level, v: 2 },
       run: async (deps) => {
         const outline = deps["outline"] as OutlineArtifact;
         const modSpec = outline.modules[i];
@@ -602,7 +604,7 @@ Include exactly ${moduleCount} modules. For researchSources, only include real h
           options.router,
           "author",
           "You are an expert technical educator writing ADHD-friendly, visual, active-recall course modules. Output ONLY strict JSON. Never emit HTML.",
-          `Write module ${i + 1} for the course "${outline.title}" on topic "${options.topic}".
+          `Write module ${i + 1} (learner level: ${level}) for the course "${outline.title}" on topic "${options.topic}".
 Module title: "${modSpec.title}"
 Module TL;DR: "${modSpec.tldr}"
 Bloom level: "${modSpec.bloomLevel}"

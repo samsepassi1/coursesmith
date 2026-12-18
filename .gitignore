@@ -2,7 +2,10 @@ node_modules/
 dist/
 demo-out/
 .cs/
+.vercel/
 .env
 .env.*
 *.log
 .DS_Store
+.vercel
+.env*
