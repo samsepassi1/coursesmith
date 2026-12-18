@@ -1,0 +1,35 @@
+id: core/general
+version: 0.1.0
+name: Core General Visual & ADHD-Friendly Pack
+license: Apache-2.0
+pedagogy:
+  framework: ADDIE + Bloom's Taxonomy
+  principles:
+    - retrieval-practice
+    - confidence-calibration
+    - dual-coding-visuals
+    - chunked-scaffolding
+    - worked-examples
+adhdDefaults:
+  requireTldr: true
+  maxTldrChars: 280
+  minKeyPoints: 2
+  maxKeyPoints: 4
+  focusModeDefault: true
+  mobileBreakpointPx: 390
+roleRouting:
+  planner: ["claude", "openai", "gemini", "grok", "mock"]
+  researcher: ["gemini", "grok", "openai", "claude", "mock"]
+  author: ["openai", "claude", "gemini", "grok", "mock"]
+  visual_animator: ["gemini", "claude", "openai", "mock"]
+  critic: ["claude", "openai", "gemini", "mock"]
+  narrator_script: ["openai", "claude", "mock"]
+gates:
+  quizMaxSingleOptionRatio: 0.40
+  allowedMediaHosts:
+    - youtube.com
+    - www.youtube.com
+    - youtu.be
+    - upload.wikimedia.org
+    - arxiv.org
+    - github.com

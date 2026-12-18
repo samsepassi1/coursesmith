@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "transformers-101",
+  "topic": "How Transformers Work",
+  "title": "How Transformers Work: Attention to Architecture",
+  "subtitle": "A visual, ADHD-friendly interactive guide from token embeddings to multi-head self-attention.",
+  "packId": "core/general",
+  "seed": 42,
+  "audience": "Software engineers & technical learners",
+  "estimatedMinutes": 35,
+  "provenance": {
+    "modelsUsed": [
+      "claude",
+      "openai",
+      "gemini",
+      "grok"
+    ],
+    "generatedAt": "2026-12-18T12:00:00Z",
+    "singleModelFallback": false
+  },
+  "modules": [
+    {
+      "id": "m01-attention",
+      "title": "1. Why Attention Replaced Recurrence",
+      "bloomLevel": "understand",
+      "tldr": "RNNs process words one step at a time and forget distant context; self-attention lets every token look directly at every other token in parallel.",
+      "keyPoints": [
+        "Parallel token processing removes the sequential bottleneck of RNNs.",
+        "Queries, Keys, and Values compute dynamic relevance weights between all tokens.",
+        "Positional encodings inject word order back into a permutation-invariant layer."
+      ],
+      "researchSources": [
+        {
+          "title": "Attention Is All You Need (Vaswani et al., 2017)",
+          "url": "https://arxiv.org/abs/1706.03762"
+        }
+      ],
+      "lessons": [
+        {
+          "id": "m01-l1",
+          "title": "Queries, Keys, and Values in 3 Minutes",
+          "tldr": "Think of attention like searching a library: your Query compares against every book's Key to decide how much of each Value to read.",
+          "keyPoints": [
+            "Dot product Q·K^T measures similarity between token pairs.",
+            "Scaling by 1/sqrt(d_k) keeps softmax gradients healthy.",
+            "Softmax turns raw scores into attention weights that sum to 1."
+          ],
+          "body": "In a Transformer layer, each input token embedding is linearly projected into three vectors: Query (what I am looking for), Key (what I offer), and Value (the information I carry). Multiplying Queries by Keys yields a score matrix where every token rates every other token. Dividing by the square root of the key dimension prevents large dot products from pushing softmax into flat saturation regions. Finally, multiplying the normalized attention weights by Values produces a context-aware representation for every token simultaneously.",
+          "narration": {
+            "voice": "en-US-AndrewMultilingualNeural",
+            "affect": "clear, warm, brisk pacing",
+            "cues": [
+              {
+                "slide": 1,
+                "text": "Picture trying to understand the word 'it' in a long sentence. An RNN has to carry a compressed memory step by step.",
+                "pauseMs": 450
+              },
+              {
+                "slide": 2,
+                "text": "Self-attention skips the bucket brigade. Every token asks a Query, checks every other token's Key, and blends their Values in parallel.",
+                "pauseMs": 500
+              }
+            ]
+          },
+          "media": [
+            {
+              "kind": "youtube",
+              "title": "3Blue1Brown — Attention in transformers, visually explained",
+              "url": "https://www.youtube.com/watch?v=eMlx5fFNoYc",
+              "alt": "Visual explanation of Q, K, V attention matrices"
+            },
+            {
+              "kind": "manim-spec",
+              "title": "Scaled Dot-Product Attention Matrix Flow",
+              "sceneSpec": "Animate token embeddings projecting into Q, K, V rectangles; highlight row-by-column dot products forming a 4x4 heatmap, apply 1/sqrt(d_k) scaling, then softmax bars summing to 1."
+            }
+          ],
+          "exercise": {
+            "prompt": "Why do we divide Q·K^T by sqrt(d_k) before applying softmax? Try answering before revealing the worked explanation.",
+            "hint": "Think about how the variance of a dot product grows with dimension d_k, and what happens to softmax gradients for huge logits.",
+            "workedAnswer": "If Q and K components have unit variance, their dot product has variance d_k. For large d_k (e.g., 64 or 128), logits grow large in magnitude, pushing softmax into near-one-hot saturation where gradients approach zero. Dividing by sqrt(d_k) restores unit variance and keeps gradients stable during backpropagation."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "question": "What primary bottleneck of recurrent neural networks (RNNs) does self-attention eliminate?",
+          "options": [
+            "Sequential token-by-token processing that blocks GPU parallelization",
+            "The need for token embeddings before the first layer",
+            "Backpropagation through matrix multiplications",
+            "Cross-entropy loss during next-token prediction"
+          ],
+          "correctIndex": 0,
+          "explanation": "Self-attention computes pairwise token interactions as parallel matrix multiplications instead of waiting for step t-1 to finish.",
+          "bloomLevel": "understand",
+          "confidenceCalibration": true
+        },
+        {
+          "id": "q2",
+          "question": "Why must Transformers add positional encodings to token embeddings?",
+          "options": [
+            "To reduce vocabulary size before embedding lookup",
+            "Because pure self-attention is permutation-invariant and has no built-in sense of word order",
+            "To replace the softmax normalization inside attention heads",
+            "To prevent overfitting on short sentences only"
+          ],
+          "correctIndex": 1,
+          "explanation": "Without positional encodings, shuffling the input tokens produces the exact same attention interactions.",
+          "bloomLevel": "understand",
+          "confidenceCalibration": true
+        },
+        {
+          "id": "q3",
+          "question": "If d_k = 64, what scaling factor divides the Q·K^T dot products before softmax?",
+          "options": [
+            "64",
+            "32",
+            "8",
+            "4"
+          ],
+          "correctIndex": 2,
+          "explanation": "sqrt(64) = 8, which normalizes the variance of the dot products back toward 1.",
+          "bloomLevel": "apply",
+          "confidenceCalibration": true
+        },
+        {
+          "id": "q4",
+          "question": "What do the rows of the softmax(Q·K^T / sqrt(d_k)) matrix sum to?",
+          "options": [
+            "0",
+            "d_k",
+            "Sequence length N",
+            "1"
+          ],
+          "correctIndex": 3,
+          "explanation": "Softmax normalizes each query's attention weights across all keys into a probability distribution summing to 1.",
+          "bloomLevel": "remember",
+          "confidenceCalibration": true
+        }
+      ],
+      "flashcards": [
+        {
+          "front": "Query (Q), Key (K), Value (V)",
+          "back": "Three learned linear projections of each token: Q asks what context is needed, K advertises what a token contains, and V holds the payload blended by attention weights."
+        },
+        {
+          "front": "Why scale by 1/sqrt(d_k)?",
+          "back": "Prevents dot-product variance from growing with d_k, avoiding softmax saturation and vanishing gradients."
+        }
+      ]
+    }
+  ]
+}

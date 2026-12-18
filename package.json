@@ -1,0 +1,26 @@
+{
+  "name": "coursesmith",
+  "version": "0.1.0",
+  "description": "Open-source learning harness: type any topic, get a consistently polished, interactive, ADHD-friendly course.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "coursesmith": "./dist/src/cli.js",
+    "cs": "./dist/src/cli.js"
+  },
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test dist/test/*.test.js",
+    "demo": "npm run build && node dist/src/cli.js render examples/sample-course.json --out ./demo-out"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  }
+}

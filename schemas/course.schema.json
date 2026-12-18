@@ -1,0 +1,332 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/samsepassi1/coursesmith/schemas/course.schema.json",
+  "title": "Coursesmith Course IR v1",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "topic",
+    "title",
+    "subtitle",
+    "packId",
+    "seed",
+    "modules"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "topic": {
+      "type": "string",
+      "minLength": 2
+    },
+    "title": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 120
+    },
+    "subtitle": {
+      "type": "string",
+      "maxLength": 220
+    },
+    "packId": {
+      "type": "string"
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "audience": {
+      "type": "string"
+    },
+    "estimatedMinutes": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "provenance": {
+      "type": "object",
+      "properties": {
+        "modelsUsed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "generatedAt": {
+          "type": "string"
+        },
+        "singleModelFallback": {
+          "type": "boolean"
+        }
+      }
+    },
+    "modules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "bloomLevel",
+          "tldr",
+          "keyPoints",
+          "lessons",
+          "quiz",
+          "flashcards"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "bloomLevel": {
+            "enum": [
+              "remember",
+              "understand",
+              "apply",
+              "analyze",
+              "evaluate",
+              "create"
+            ]
+          },
+          "tldr": {
+            "type": "string",
+            "maxLength": 280
+          },
+          "keyPoints": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 5,
+            "items": {
+              "type": "string"
+            }
+          },
+          "researchSources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "title",
+                "url"
+              ],
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
+          },
+          "lessons": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "title",
+                "tldr",
+                "keyPoints",
+                "body",
+                "narration"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "tldr": {
+                  "type": "string",
+                  "maxLength": 280
+                },
+                "keyPoints": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 4,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "body": {
+                  "type": "string",
+                  "minLength": 20
+                },
+                "narration": {
+                  "type": "object",
+                  "required": [
+                    "cues"
+                  ],
+                  "properties": {
+                    "voice": {
+                      "type": "string"
+                    },
+                    "affect": {
+                      "type": "string"
+                    },
+                    "cues": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "slide",
+                          "text"
+                        ],
+                        "properties": {
+                          "slide": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "text": {
+                            "type": "string"
+                          },
+                          "pauseMs": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "media": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "kind",
+                      "title"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "youtube",
+                          "manim-spec",
+                          "diagram-svg",
+                          "image"
+                        ]
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "url": {
+                        "type": "string"
+                      },
+                      "alt": {
+                        "type": "string"
+                      },
+                      "sceneSpec": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "exercise": {
+                  "type": "object",
+                  "required": [
+                    "prompt",
+                    "hint",
+                    "workedAnswer"
+                  ],
+                  "properties": {
+                    "prompt": {
+                      "type": "string"
+                    },
+                    "hint": {
+                      "type": "string"
+                    },
+                    "workedAnswer": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "quiz": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "question",
+                "options",
+                "correctIndex",
+                "explanation",
+                "bloomLevel"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "question": {
+                  "type": "string"
+                },
+                "options": {
+                  "type": "array",
+                  "minItems": 4,
+                  "maxItems": 4,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "correctIndex": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 3
+                },
+                "explanation": {
+                  "type": "string"
+                },
+                "bloomLevel": {
+                  "enum": [
+                    "remember",
+                    "understand",
+                    "apply",
+                    "analyze",
+                    "evaluate",
+                    "create"
+                  ]
+                },
+                "confidenceCalibration": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "flashcards": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "front",
+                "back"
+              ],
+              "properties": {
+                "front": {
+                  "type": "string"
+                },
+                "back": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
