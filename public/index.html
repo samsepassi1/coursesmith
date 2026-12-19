@@ -6,344 +6,86 @@
   <title>Coursesmith — Turn Any Topic Into an Interactive Course</title>
   <style>
     :root, [data-theme="light"] {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --surface-subtle: #f1f5f9;
-      --fg: #0f172a;
-      --muted: #475569;
-      --accent: #2563eb;
-      --accent-hover: #1d4ed8;
-      --accent-soft: #eff6ff;
-      --border: #e2e8f0;
-      --shadow: 0 1px 2px rgba(15,23,42,0.04), 0 10px 28px -18px rgba(15,23,42,0.14);
-      --ok-bg: #ecfdf5;
-      --ok-border: #10b981;
-      --ok-fg: #065f46;
-      --err-bg: #fef2f2;
-      --err-border: #ef4444;
-      --err-fg: #991b1b;
+      --bg: #f8fafc; --surface: #ffffff; --surface-subtle: #f1f5f9;
+      --fg: #0f172a; --muted: #475569; --accent: #2563eb; --accent-hover: #1d4ed8; --accent-soft: #eff6ff;
+      --border: #e2e8f0; --shadow: 0 1px 2px rgba(15,23,42,0.04), 0 10px 28px -18px rgba(15,23,42,0.14);
+      --ok-bg: #ecfdf5; --ok-border: #10b981; --ok-fg: #065f46;
+      --err-bg: #fef2f2; --err-border: #ef4444; --err-fg: #991b1b;
     }
     [data-theme="soft"] {
-      --bg: #f6f2ea;
-      --surface: #fffdf9;
-      --surface-subtle: #efe8dc;
-      --fg: #1f1d1a;
-      --muted: #5c5549;
-      --accent: #2563eb;
-      --accent-hover: #1d4ed8;
-      --accent-soft: #eef3ff;
-      --border: #e4dccb;
-      --shadow: 0 1px 2px rgba(31,29,26,0.04), 0 10px 28px -18px rgba(31,29,26,0.12);
+      --bg: #f6f2ea; --surface: #fffdf9; --surface-subtle: #efe8dc;
+      --fg: #1f1d1a; --muted: #5c5549; --accent: #2563eb; --accent-hover: #1d4ed8; --accent-soft: #eef3ff;
+      --border: #e4dccb; --shadow: 0 1px 2px rgba(31,29,26,0.04), 0 10px 28px -18px rgba(31,29,26,0.12);
     }
     [data-theme="dark"] {
-      --bg: #0b1120;
-      --surface: #111827;
-      --surface-subtle: #1e293b;
-      --fg: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #60a5fa;
-      --accent-hover: #3b82f6;
-      --accent-soft: rgba(59,130,246,0.14);
-      --border: #1f2937;
-      --shadow: 0 1px 2px rgba(0,0,0,0.4);
-      --ok-bg: rgba(16,185,129,0.15);
-      --ok-border: #10b981;
-      --ok-fg: #6ee7b7;
-      --err-bg: rgba(239,68,68,0.15);
-      --err-border: #ef4444;
-      --err-fg: #fca5a5;
+      --bg: #0b1120; --surface: #111827; --surface-subtle: #1e293b;
+      --fg: #f8fafc; --muted: #94a3b8; --accent: #60a5fa; --accent-hover: #3b82f6; --accent-soft: rgba(59,130,246,0.14);
+      --border: #1f2937; --shadow: 0 1px 2px rgba(0,0,0,0.4);
+      --ok-bg: rgba(16,185,129,0.15); --ok-border: #10b981; --ok-fg: #6ee7b7;
+      --err-bg: rgba(239,68,68,0.15); --err-border: #ef4444; --err-fg: #fca5a5;
     }
     * { box-sizing: border-box; }
     html, body { max-width: 100%; overflow-x: hidden; margin: 0; padding: 0; }
     body {
       font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--fg);
-      line-height: 1.6;
-      min-height: 100dvh;
-      overflow-wrap: anywhere;
-      -webkit-font-smoothing: antialiased;
+      background: var(--bg); color: var(--fg); line-height: 1.6; min-height: 100dvh; overflow-wrap: anywhere; -webkit-font-smoothing: antialiased;
     }
 
-    /* Top Nav */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 0.65rem 1.25rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-    }
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.55rem;
-      font-weight: 800;
-      font-size: 1rem;
-      letter-spacing: -0.02em;
-      color: var(--fg);
-    }
-    .brand-mark {
-      width: 26px;
-      height: 26px;
-      border-radius: 7px;
-      background: var(--accent);
-      color: #fff;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex: 0 0 26px;
-    }
+    .topbar { position: sticky; top: 0; z-index: 30; background: var(--surface); border-bottom: 1px solid var(--border); padding: 0.65rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+    .brand { display: inline-flex; align-items: center; gap: 0.55rem; font-weight: 800; font-size: 1rem; letter-spacing: -0.02em; color: var(--fg); }
+    .brand-mark { width: 26px; height: 26px; border-radius: 7px; background: var(--accent); color: #fff; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 26px; }
     .top-right { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      font-size: 0.76rem;
-      font-weight: 600;
-      padding: 0.25rem 0.65rem;
-      border-radius: 999px;
-      background: var(--surface-subtle);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      white-space: nowrap;
-    }
+    .status-pill { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.76rem; font-weight: 600; padding: 0.25rem 0.65rem; border-radius: 999px; background: var(--surface-subtle); color: var(--muted); border: 1px solid var(--border); white-space: nowrap; }
     .status-pill.ok { background: var(--ok-bg); color: var(--ok-fg); border-color: rgba(16,185,129,0.3); }
     .dot { width: 7px; height: 7px; border-radius: 999px; background: currentColor; }
-    .theme-seg {
-      display: inline-flex;
-      background: var(--surface-subtle);
-      padding: 2px;
-      border-radius: 0.6rem;
-      border: 1px solid var(--border);
-    }
-    .theme-seg button {
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      padding: 0.25rem 0.55rem;
-      font-size: 0.76rem;
-      font-weight: 600;
-      border-radius: 0.45rem;
-      cursor: pointer;
-      min-height: 30px;
-      font-family: inherit;
-    }
-    .theme-seg button.active {
-      background: var(--surface);
-      color: var(--fg);
-      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
-    }
+    .theme-seg { display: inline-flex; background: var(--surface-subtle); padding: 2px; border-radius: 0.6rem; border: 1px solid var(--border); }
+    .theme-seg button { border: 0; background: transparent; color: var(--muted); padding: 0.25rem 0.55rem; font-size: 0.76rem; font-weight: 600; border-radius: 0.45rem; cursor: pointer; min-height: 30px; font-family: inherit; }
+    .theme-seg button.active { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
 
-    /* Home Container */
-    .home-wrap {
-      max-width: 920px;
-      margin: 0 auto;
-      padding: 2rem 1.25rem 4rem;
-      display: grid;
-      gap: 1.75rem;
-    }
-    .hero-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 1.15rem;
-      padding: 2rem;
-      box-shadow: var(--shadow);
-    }
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      font-size: 0.72rem;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 0.24rem 0.65rem;
-      border-radius: 999px;
-      margin-bottom: 0.75rem;
-    }
-    h1 {
-      font-size: 1.95rem;
-      line-height: 1.18;
-      letter-spacing: -0.03em;
-      margin: 0 0 0.5rem 0;
-    }
-    .subtitle { color: var(--muted); font-size: 1rem; margin: 0 0 1.4rem 0; max-width: 62ch; }
-
-    .field-label {
-      display: block;
-      font-weight: 600;
-      font-size: 0.84rem;
-      color: var(--muted);
-      margin-bottom: 0.4rem;
-    }
-    .topic-input {
-      width: 100%;
-      min-height: 52px;
-      padding: 0.75rem 1rem;
-      border: 1.5px solid var(--border);
-      border-radius: 0.8rem;
-      font-size: 1.04rem;
-      font-family: inherit;
-      background: var(--surface);
-      color: var(--fg);
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-    .topic-input:focus {
-      outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft);
-    }
+    .home-wrap { max-width: 920px; margin: 0 auto; padding: 2rem 1.25rem 4rem; display: grid; gap: 1.75rem; }
+    .hero-card { background: var(--surface); border: 1px solid var(--border); border-radius: 1.15rem; padding: 2rem; box-shadow: var(--shadow); }
+    .eyebrow { display: inline-flex; align-items: center; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); padding: 0.24rem 0.65rem; border-radius: 999px; margin-bottom: 0.75rem; }
+    h1 { font-size: 1.95rem; line-height: 1.18; letter-spacing: -0.03em; margin: 0 0 0.5rem; }
+    .subtitle { color: var(--muted); font-size: 1rem; margin: 0 0 1.4rem; max-width: 62ch; }
+    .field-label { display: block; font-weight: 600; font-size: 0.84rem; color: var(--muted); margin-bottom: 0.4rem; }
+    .topic-input { width: 100%; min-height: 52px; padding: 0.75rem 1rem; border: 1.5px solid var(--border); border-radius: 0.8rem; font-size: 1.04rem; font-family: inherit; background: var(--surface); color: var(--fg); }
+    .topic-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
     .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.65rem; }
-    .chip {
-      border: 1px solid var(--border);
-      background: var(--surface-subtle);
-      color: var(--fg);
-      padding: 0.34rem 0.75rem;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 500;
-      cursor: pointer;
-      font-family: inherit;
-      transition: border-color 0.15s, color 0.15s;
-    }
+    .chip { border: 1px solid var(--border); background: var(--surface-subtle); color: var(--fg); padding: 0.34rem 0.75rem; border-radius: 999px; font-size: 0.82rem; font-weight: 500; cursor: pointer; font-family: inherit; }
     .chip:hover { border-color: var(--accent); color: var(--accent); }
+    .options-grid { display: grid; grid-template-columns: 1fr 1.2fr 1.1fr; gap: 0.85rem; margin-top: 1.2rem; }
+    .seg-group { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 0.7rem; padding: 3px; gap: 3px; }
+    .seg-btn { border: 0; background: transparent; color: var(--muted); font-family: inherit; font-size: 0.84rem; font-weight: 600; padding: 0.48rem 0.4rem; border-radius: 0.52rem; cursor: pointer; min-height: 38px; }
+    .seg-btn.active { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgba(15,23,42,0.08); }
+    .select-input { width: 100%; min-height: 44px; padding: 0.55rem 0.75rem; border: 1px solid var(--border); border-radius: 0.7rem; font-size: 0.88rem; font-family: inherit; background: var(--surface); color: var(--fg); }
 
-    .options-grid {
-      display: grid;
-      grid-template-columns: 1fr 1.2fr 1.1fr;
-      gap: 0.85rem;
-      margin-top: 1.2rem;
-    }
-    .seg-group {
-      display: grid;
-      grid-auto-flow: column;
-      grid-auto-columns: 1fr;
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-radius: 0.7rem;
-      padding: 3px;
-      gap: 3px;
-    }
-    .seg-btn {
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 0.84rem;
-      font-weight: 600;
-      padding: 0.48rem 0.4rem;
-      border-radius: 0.52rem;
-      cursor: pointer;
-      min-height: 38px;
-    }
-    .seg-btn.active {
-      background: var(--surface);
-      color: var(--fg);
-      box-shadow: 0 1px 2px rgba(15,23,42,0.08);
-    }
-    .select-input {
-      width: 100%;
-      min-height: 44px;
-      padding: 0.55rem 0.75rem;
-      border: 1px solid var(--border);
-      border-radius: 0.7rem;
-      font-size: 0.88rem;
-      font-family: inherit;
-      background: var(--surface);
-      color: var(--fg);
-    }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 1rem; padding: 0.7rem 0.9rem; border-radius: 0.75rem; background: var(--surface-subtle); border: 1px solid var(--border); cursor: pointer; }
+    .toggle-row input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; flex: 0 0 18px; }
 
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.4rem;
-      min-height: 42px;
-      padding: 0.55rem 1rem;
-      border-radius: 0.7rem;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--fg);
-      font-family: inherit;
-      font-weight: 600;
-      font-size: 0.9rem;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-      transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.05s;
-    }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 42px; padding: 0.55rem 1rem; border-radius: 0.7rem; border: 1px solid var(--border); background: var(--surface); color: var(--fg); font-family: inherit; font-weight: 600; font-size: 0.9rem; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
     .btn:hover { border-color: var(--accent); color: var(--accent); }
-    .btn:active { transform: translateY(1px); }
-    .btn.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #fff; }
     .btn.primary:disabled { opacity: 0.65; cursor: wait; }
-    .btn.cta { width: 100%; min-height: 50px; font-size: 1rem; margin-top: 1.25rem; border-radius: 0.8rem; }
+    .btn.cta { width: 100%; min-height: 50px; font-size: 1rem; margin-top: 1.15rem; border-radius: 0.8rem; }
     .btn.sm { min-height: 36px; padding: 0.38rem 0.75rem; font-size: 0.84rem; }
     .btn.ghost { border-color: transparent; background: var(--surface-subtle); color: var(--muted); }
-    .btn.ghost:hover { color: var(--fg); border-color: var(--border); }
     .btn.danger { color: var(--err-fg); }
 
-    .gen-progress {
-      margin-top: 1rem;
-      padding: 0.9rem 1rem;
-      border-radius: 0.75rem;
-      background: var(--accent-soft);
-      border: 1px solid rgba(37,99,235,0.22);
-    }
+    .gen-progress { margin-top: 1rem; padding: 0.9rem 1rem; border-radius: 0.75rem; background: var(--accent-soft); border: 1px solid rgba(37,99,235,0.22); }
     .gen-progress.error { background: var(--err-bg); border-color: var(--err-border); color: var(--err-fg); }
     .prog-bar { height: 6px; border-radius: 999px; background: rgba(37,99,235,0.16); overflow: hidden; margin-top: 0.55rem; }
     .prog-bar-fill { height: 100%; width: 25%; background: var(--accent); border-radius: 999px; transition: width 0.4s ease; }
 
-    /* Library Grid */
-    .section-header {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 0.5rem;
-      margin-bottom: 0.85rem;
-    }
+    .section-header { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.85rem; }
     .section-header h2 { font-size: 1.15rem; letter-spacing: -0.02em; margin: 0; }
-    .library-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1rem;
-    }
-    .course-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 1rem;
-      padding: 1.25rem;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 0.85rem;
-    }
-    .course-card-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
-    .tag {
-      display: inline-flex;
-      align-items: center;
-      font-size: 0.73rem;
-      font-weight: 700;
-      padding: 0.2rem 0.55rem;
-      border-radius: 999px;
-      background: var(--surface-subtle);
-      color: var(--fg);
-    }
+    .library-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .course-card { background: var(--surface); border: 1px solid var(--border); border-radius: 1rem; padding: 1.25rem; box-shadow: var(--shadow); display: flex; flex-direction: column; justify-content: space-between; gap: 0.85rem; }
+    .course-card-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+    .tag { display: inline-flex; align-items: center; font-size: 0.73rem; font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 999px; background: var(--surface-subtle); color: var(--fg); }
     .tag.accent { background: var(--accent-soft); color: var(--accent); }
     .tag.subtle { color: var(--muted); }
-    .course-title { font-weight: 700; font-size: 1.04rem; line-height: 1.3; margin: 0.35rem 0 0.25rem; letter-spacing: -0.015em; }
+    .course-title { font-weight: 700; font-size: 1.04rem; line-height: 1.3; margin: 0.35rem 0 0.25rem; }
     .course-sub { color: var(--muted); font-size: 0.88rem; margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .course-meta { font-size: 0.8rem; color: var(--muted); margin-top: 0.5rem; }
     .card-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
@@ -351,98 +93,58 @@
     /* Native Course Player View */
     #player-view { display: none; min-height: 100dvh; }
     #player-view.open { display: block; }
-    body.in-player #home-view,
-    body.in-player #home-topbar { display: none; }
-
-    .player-topbar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 0.65rem 1rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
+    body.in-player #home-view, body.in-player #home-topbar { display: none; }
+    .player-topbar { position: sticky; top: 0; z-index: 40; background: var(--surface); border-bottom: 1px solid var(--border); padding: 0.65rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
     .player-left { display: flex; align-items: center; gap: 0.5rem; min-width: 0; flex: 1; }
     .player-title { font-weight: 700; font-size: 0.94rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .player-controls { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
     .menu-toggle { display: none; }
 
-    .player-layout {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 1.25rem 1rem 3.5rem;
-      display: grid;
-      grid-template-columns: 260px minmax(0, 760px);
-      gap: 1.5rem;
-      align-items: start;
-      justify-content: center;
-    }
-    .sidebar {
-      position: sticky;
-      top: 4.5rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 0.95rem;
-      padding: 1rem;
-      box-shadow: var(--shadow);
-    }
+    .player-layout { max-width: 1120px; margin: 0 auto; padding: 1.25rem 1rem 3.5rem; display: grid; grid-template-columns: 260px minmax(0, 760px); gap: 1.5rem; align-items: start; justify-content: center; }
+    .sidebar { position: sticky; top: 4.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: 0.95rem; padding: 1rem; box-shadow: var(--shadow); }
     .progress-wrap { margin-bottom: 1rem; }
     .progress-head { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 0.35rem; }
     .progress-track { height: 7px; border-radius: 999px; background: var(--surface-subtle); overflow: hidden; }
     .progress-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 999px; transition: width 0.25s ease; }
     .nav-list { display: grid; gap: 0.35rem; }
-    .nav-item {
-      display: flex;
-      align-items: center;
-      gap: 0.55rem;
-      padding: 0.48rem 0.55rem;
-      border-radius: 0.6rem;
-      text-decoration: none;
-      color: var(--fg);
-      font-size: 0.86rem;
-      font-weight: 500;
-    }
-    .nav-item:hover { background: var(--surface-subtle); }
-    .nav-check {
-      width: 22px;
-      height: 22px;
-      flex: 0 0 22px;
-      border-radius: 999px;
-      background: var(--surface-subtle);
-      color: var(--muted);
-      font-size: 0.74rem;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
+    .nav-item { display: flex; align-items: center; gap: 0.55rem; padding: 0.48rem 0.55rem; border-radius: 0.6rem; text-decoration: none; color: var(--fg); font-size: 0.86rem; font-weight: 500; }
+    .nav-check { width: 22px; height: 22px; flex: 0 0 22px; border-radius: 999px; background: var(--surface-subtle); color: var(--muted); font-size: 0.74rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
     .nav-check.done { background: var(--ok-bg); color: var(--ok-fg); border: 1px solid var(--ok-border); }
 
     .p-content { min-width: 0; }
-    .p-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 0.95rem;
-      padding: 1.35rem;
-      margin-bottom: 1rem;
-      box-shadow: var(--shadow);
-    }
+    .p-card { background: var(--surface); border: 1px solid var(--border); border-radius: 0.95rem; padding: 1.35rem; margin-bottom: 1rem; box-shadow: var(--shadow); }
     .p-card h2 { font-size: 1.28rem; letter-spacing: -0.02em; margin: 0 0 0.55rem; line-height: 1.3; }
-    .p-card h3 { font-size: 1.12rem; letter-spacing: -0.015em; margin: 0 0 0.55rem; line-height: 1.35; }
+    .p-card h3 { font-size: 1.12rem; margin: 0 0 0.55rem; }
     .p-card h4 { font-size: 0.98rem; margin: 0; }
     .p-section-title { font-size: 0.84rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 1.25rem 0 0.65rem 0.2rem; }
-    .tldr-box {
-      background: var(--accent-soft);
-      border-left: 3px solid var(--accent);
-      border-radius: 0.55rem;
-      padding: 0.75rem 0.95rem;
-      margin: 0.75rem 0;
-    }
+
+    /* Interactive Animated SVG Explainer */
+    .exp-stage { background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 0.75rem; padding: 0.65rem; margin: 0.5rem 0 0.75rem; }
+    .exp-svg { width: 100%; height: auto; display: block; color: var(--muted); }
+    .exp-rect { fill: var(--surface); stroke: var(--border); stroke-width: 1.8; transition: stroke 0.25s, fill 0.25s; }
+    .exp-node-label { fill: var(--fg); font-size: 13px; font-weight: 700; font-family: inherit; }
+    .exp-node-sub { fill: var(--muted); font-size: 10.5px; font-weight: 500; font-family: inherit; }
+    .exp-node.active .exp-rect { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2.6; }
+    .exp-line { stroke: var(--border); stroke-width: 2.2; transition: stroke 0.25s; }
+    .exp-edge.active { color: var(--accent); }
+    .exp-edge.active .exp-line { stroke: var(--accent); stroke-width: 2.8; stroke-dasharray: 8 5; animation: csDashFlow 1.1s linear infinite; }
+    .exp-edge-label { fill: var(--muted); font-size: 10.5px; font-weight: 600; font-family: inherit; }
+    .exp-edge.active .exp-edge-label { fill: var(--accent); }
+    @keyframes csDashFlow { to { stroke-dashoffset: -26; } }
+    .exp-caption { background: var(--accent-soft); border-left: 3px solid var(--accent); border-radius: 0.5rem; padding: 0.65rem 0.85rem; margin: 0 0 0.75rem; font-weight: 500; font-size: 0.94rem; }
+    .exp-controls { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+    .exp-btn-row, .exp-pills { display: flex; gap: 0.35rem; flex-wrap: wrap; align-items: center; }
+
+    /* Verified YouTube Click-to-Play Cards */
+    .video-grid { display: grid; gap: 0.85rem; margin-bottom: 1rem; }
+    .video-card { padding: 0; overflow: hidden; margin-bottom: 0; }
+    .yt-thumb-btn { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 0; background: #000; cursor: pointer; overflow: hidden; }
+    .yt-thumb-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .yt-play-badge { position: absolute; inset: 0; margin: auto; width: 60px; height: 42px; border-radius: 12px; background: rgba(15,23,42,0.82); color: #fff; font-size: 1.15rem; display: flex; align-items: center; justify-content: center; }
+    .yt-iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; display: block; }
+    .video-meta { padding: 0.85rem 1rem; display: flex; flex-direction: column; gap: 0.25rem; align-items: flex-start; }
+
+    .tldr-box { background: var(--accent-soft); border-left: 3px solid var(--accent); border-radius: 0.55rem; padding: 0.75rem 0.95rem; margin: 0.75rem 0; }
     .tldr-label { display: inline-block; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.2rem; }
     .tldr-box p { margin: 0; font-weight: 500; }
     .kp-list { list-style: none; padding: 0; margin: 0.75rem 0; display: grid; gap: 0.45rem; }
@@ -451,7 +153,6 @@
     .disclosure summary { cursor: pointer; font-weight: 600; font-size: 0.92rem; color: var(--accent); }
     .disclosure p { margin: 0.65rem 0 0; }
     .subcard { background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 0.75rem; padding: 0.9rem; margin-top: 0.85rem; }
-    .media-card { display: flex; align-items: flex-start; gap: 0.65rem; background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 0.75rem; padding: 0.75rem 0.9rem; margin-top: 0.75rem; }
     .narration-header { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
     .cue-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.4rem; }
     .cue-item { display: flex; align-items: baseline; gap: 0.5rem; padding: 0.4rem 0.55rem; border-radius: 0.5rem; font-size: 0.9rem; }
@@ -459,7 +160,7 @@
     .slide-pill { flex: 0 0 auto; font-size: 0.72rem; font-weight: 700; color: var(--accent); background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 0.1rem 0.45rem; }
 
     .confidence-row { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
-    .pill-btn { border: 1px solid var(--border); background: var(--surface-subtle); color: var(--muted); border-radius: 999px; padding: 0.25rem 0.7rem; min-height: 32px; font-weight: 600; font-size: 0.82rem; cursor: pointer; font-family: inherit; }
+    .pill-btn { border: 1px solid var(--border); background: var(--surface-subtle); color: var(--muted); border-radius: 999px; padding: 0.25rem 0.7rem; min-height: 32px; font-weight: 600; font-size: 0.82rem; cursor: pointer; font-family: inherit; white-space: nowrap; }
     .pill-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
     .quiz-opts { display: grid; gap: 0.5rem; }
     .quiz-opt { display: flex; align-items: flex-start; gap: 0.65rem; text-align: left; width: 100%; padding: 0.7rem 0.85rem; border-radius: 0.7rem; border: 1px solid var(--border); background: var(--surface); color: var(--fg); font-family: inherit; font-size: 0.94rem; cursor: pointer; }
@@ -479,29 +180,20 @@
     .fc-front { font-weight: 700; font-size: 1rem; }
     .fc-back { font-size: 0.95rem; }
 
-    .focus-nav {
-      display: none;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.5rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 0.85rem;
-      padding: 0.75rem 1rem;
-      margin-bottom: 1rem;
-      box-shadow: var(--shadow);
-    }
-    body.focus-mode .sidebar,
-    body.focus-mode .p-hero,
-    body.focus-mode .module-head,
-    body.focus-mode .p-section-title,
-    body.focus-mode .flashcards-section { display: none; }
+    /* 5-Min Sprint Modal */
+    .sprint-overlay { position: fixed; inset: 0; z-index: 60; background: rgba(15,23,42,0.55); display: none; align-items: center; justify-content: center; padding: 1rem; }
+    .sprint-overlay.open { display: flex; }
+    .sprint-modal { background: var(--surface); border: 1px solid var(--border); border-radius: 1rem; max-width: 560px; width: 100%; max-height: 90dvh; overflow-y: auto; padding: 1.25rem; box-shadow: 0 20px 50px rgba(15,23,42,0.28); }
+    .sprint-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.75rem; }
+
+    .focus-nav { display: none; justify-content: space-between; align-items: center; gap: 0.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: 0.85rem; padding: 0.75rem 1rem; margin-bottom: 1rem; box-shadow: var(--shadow); }
+    body.focus-mode .sidebar, body.focus-mode .p-hero, body.focus-mode .module-head, body.focus-mode .p-section-title, body.focus-mode .flashcards-section, body.focus-mode .video-grid { display: none; }
     body.focus-mode .player-layout { grid-template-columns: minmax(0, 760px); }
     body.focus-mode .focus-nav { display: flex; }
     body.focus-mode [data-focus-item="true"] { display: none; }
     body.focus-mode [data-focus-item="true"].focus-active { display: block; font-size: 1.03rem; }
 
-    .btn-complete.done { background: var(--ok-bg); color: var(--ok-fg); border-color: var(--ok-border); }
+    .btn-complete.done, .btn-mod-done.done { background: var(--ok-bg); color: var(--ok-fg); border-color: var(--ok-border); }
     .muted { color: var(--muted); font-size: 0.9rem; margin: 0; }
     a { color: var(--accent); word-break: break-word; }
 
@@ -520,7 +212,7 @@
       .player-topbar { padding: 0.55rem 0.75rem; gap: 0.45rem; }
       .player-left { width: 100%; }
       .player-controls { width: 100%; justify-content: space-between; gap: 0.35rem; }
-      .player-controls .btn.sm { padding: 0.32rem 0.55rem; font-size: 0.78rem; min-height: 32px; }
+      .player-controls .btn.sm { padding: 0.32rem 0.52rem; font-size: 0.78rem; min-height: 32px; }
     }
   </style>
 </head>
@@ -544,17 +236,17 @@
 
   <main class="home-wrap" id="home-view">
     <section class="hero-card">
-      <span class="eyebrow">ADHD-First Learning Harness</span>
+      <span class="eyebrow">ADHD-First Visual Learning Harness</span>
       <h1>Turn any topic into a polished, interactive course.</h1>
-      <p class="subtitle">Every course opens with scannable TL;DRs, Focus Mode, slide-synced narration, confidence-calibrated quizzes, flashcards, and worked exercises.</p>
+      <p class="subtitle">Animated step-by-step SVG explainers, verified YouTube videos, 5-Min Sprints, Focus Mode, confidence-calibrated quizzes, and flashcards.</p>
 
       <form id="gen-form">
         <label class="field-label" for="topic-input">What do you want to learn?</label>
-        <input id="topic-input" class="topic-input" type="text" required minlength="2" maxlength="140" placeholder="e.g. How HTTP/3 and QUIC Work" />
+        <input id="topic-input" class="topic-input" type="text" required minlength="2" maxlength="140" placeholder="e.g. How Raft Consensus Works" />
         <div class="chips" aria-label="Quick topic suggestions">
+          <button type="button" class="chip" data-topic="How Raft Consensus Works">Raft Consensus</button>
           <button type="button" class="chip" data-topic="How HTTP/3 and QUIC Work">HTTP/3 &amp; QUIC</button>
           <button type="button" class="chip" data-topic="OAuth 2.1 and PKCE Security">OAuth 2.1 &amp; PKCE</button>
-          <button type="button" class="chip" data-topic="How Raft Consensus Works">Raft Consensus</button>
           <button type="button" class="chip" data-topic="Modern Robotics Kinematics">Robotics Kinematics</button>
         </div>
 
@@ -584,6 +276,14 @@
             </select>
           </div>
         </div>
+
+        <label class="toggle-row" for="cross-review-toggle">
+          <div>
+            <div style="font-weight:600;font-size:0.88rem">Cross-Model Review</div>
+            <div class="muted" style="font-size:0.8rem">Run a second model family (Claude/Gemini) to fact-check before rendering (+4s)</div>
+          </div>
+          <input type="checkbox" id="cross-review-toggle" />
+        </label>
 
         <button type="submit" id="btn-generate" class="btn primary cta">Generate course</button>
       </form>
@@ -616,6 +316,7 @@
           <button type="button" data-set-theme="soft">Soft</button>
           <button type="button" data-set-theme="dark">Dark</button>
         </div>
+        <button type="button" class="btn sm primary" id="btn-player-sprint">⚡ 5-Min Sprint</button>
         <button type="button" class="btn sm" id="btn-player-audio">Enable Sound</button>
         <button type="button" class="btn sm" id="btn-player-focus">Focus Mode</button>
         <button type="button" class="btn sm" id="btn-player-download">HTML</button>
@@ -624,7 +325,22 @@
     <div id="player-mount"></div>
   </section>
 
-  <script id="embedded-sample" type="application/json">{"schemaVersion":"1.0.0","id":"transformers-101","topic":"How Transformers Work","title":"How Transformers Work: Attention to Architecture","subtitle":"A visual, ADHD-friendly interactive guide from token embeddings to multi-head self-attention.","packId":"core/general","seed":42,"audience":"Software engineers & technical learners","estimatedMinutes":35,"provenance":{"modelsUsed":["claude","openai","gemini","grok"],"generatedAt":"2026-12-18T12:00:00Z","singleModelFallback":false},"modules":[{"id":"m01-attention","title":"1. Why Attention Replaced Recurrence","bloomLevel":"understand","tldr":"RNNs process words one step at a time and forget distant context; self-attention lets every token look directly at every other token in parallel.","keyPoints":["Parallel token processing removes the sequential bottleneck of RNNs.","Queries, Keys, and Values compute dynamic relevance weights between all tokens.","Positional encodings inject word order back into a permutation-invariant layer."],"researchSources":[{"title":"Attention Is All You Need (Vaswani et al., 2017)","url":"https://arxiv.org/abs/1706.03762"}],"lessons":[{"id":"m01-l1","title":"Queries, Keys, and Values in 3 Minutes","tldr":"Think of attention like searching a library: your Query compares against every book's Key to decide how much of each Value to read.","keyPoints":["Dot product Q·K^T measures similarity between token pairs.","Scaling by 1/sqrt(d_k) keeps softmax gradients healthy.","Softmax turns raw scores into attention weights that sum to 1."],"body":"In a Transformer layer, each input token embedding is linearly projected into three vectors: Query (what I am looking for), Key (what I offer), and Value (the information I carry). Multiplying Queries by Keys yields a score matrix where every token rates every other token. Dividing by the square root of the key dimension prevents large dot products from pushing softmax into flat saturation regions. Finally, multiplying the normalized attention weights by Values produces a context-aware representation for every token simultaneously.","narration":{"voice":"en-US-AndrewMultilingualNeural","affect":"clear, warm, brisk pacing","cues":[{"slide":1,"text":"Picture trying to understand the word 'it' in a long sentence. An RNN has to carry a compressed memory step by step.","pauseMs":450},{"slide":2,"text":"Self-attention skips the bucket brigade. Every token asks a Query, checks every other token's Key, and blends their Values in parallel.","pauseMs":500}]},"media":[{"kind":"youtube","title":"3Blue1Brown — Attention in transformers, visually explained","url":"https://www.youtube.com/watch?v=eMlx5fFNoYc","alt":"Visual explanation of Q, K, V attention matrices"},{"kind":"manim-spec","title":"Scaled Dot-Product Attention Matrix Flow","sceneSpec":"Animate token embeddings projecting into Q, K, V rectangles; highlight row-by-column dot products forming a 4x4 heatmap, apply 1/sqrt(d_k) scaling, then softmax bars summing to 1."}],"exercise":{"prompt":"Why do we divide Q·K^T by sqrt(d_k) before applying softmax? Try answering before revealing the worked explanation.","hint":"Think about how the variance of a dot product grows with dimension d_k, and what happens to softmax gradients for huge logits.","workedAnswer":"If Q and K components have unit variance, their dot product has variance d_k. For large d_k (e.g., 64 or 128), logits grow large in magnitude, pushing softmax into near-one-hot saturation where gradients approach zero. Dividing by sqrt(d_k) restores unit variance and keeps gradients stable during backpropagation."}}],"quiz":[{"id":"q1","question":"What primary bottleneck of recurrent neural networks (RNNs) does self-attention eliminate?","options":["Sequential token-by-token processing that blocks GPU parallelization","The need for token embeddings before the first layer","Backpropagation through matrix multiplications","Cross-entropy loss during next-token prediction"],"correctIndex":0,"explanation":"Self-attention computes pairwise token interactions as parallel matrix multiplications instead of waiting for step t-1 to finish.","bloomLevel":"understand","confidenceCalibration":true},{"id":"q2","question":"Why must Transformers add positional encodings to token embeddings?","options":["To reduce vocabulary size before embedding lookup","Because pure self-attention is permutation-invariant and has no built-in sense of word order","To replace the softmax normalization inside attention heads","To prevent overfitting on short sentences only"],"correctIndex":1,"explanation":"Without positional encodings, shuffling the input tokens produces the exact same attention interactions.","bloomLevel":"understand","confidenceCalibration":true},{"id":"q3","question":"If d_k = 64, what scaling factor divides the Q·K^T dot products before softmax?","options":["64","32","8","4"],"correctIndex":2,"explanation":"sqrt(64) = 8, which normalizes the variance of the dot products back toward 1.","bloomLevel":"apply","confidenceCalibration":true},{"id":"q4","question":"What do the rows of the softmax(Q·K^T / sqrt(d_k)) matrix sum to?","options":["0","d_k","Sequence length N","1"],"correctIndex":3,"explanation":"Softmax normalizes each query's attention weights across all keys into a probability distribution summing to 1.","bloomLevel":"remember","confidenceCalibration":true}],"flashcards":[{"front":"Query (Q), Key (K), Value (V)","back":"Three learned linear projections of each token: Q asks what context is needed, K advertises what a token contains, and V holds the payload blended by attention weights."},{"front":"Why scale by 1/sqrt(d_k)?","back":"Prevents dot-product variance from growing with d_k, avoiding softmax saturation and vanishing gradients."}]}]}</script>
+  <div class="sprint-overlay" id="sprint-overlay" role="dialog" aria-modal="true" aria-label="5-Minute ADHD Sprint">
+    <div class="sprint-modal">
+      <div class="sprint-head">
+        <div><strong>⚡ 5-Min Sprint</strong> <span class="tag subtle" id="sprint-timer">05:00</span></div>
+        <button type="button" class="btn sm" id="btn-sprint-close">Close</button>
+      </div>
+      <div class="progress-track" style="margin-bottom:0.9rem"><div class="progress-fill" id="sprint-prog"></div></div>
+      <div id="sprint-body"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1rem;gap:0.5rem">
+        <span class="muted" id="sprint-step-label">Step 1</span>
+        <button type="button" class="btn primary sm" id="btn-sprint-next">Next step →</button>
+      </div>
+    </div>
+  </div>
+
+  <script id="embedded-sample" type="application/json">{"schemaVersion":"1.0.0","id":"transformers-101","topic":"How Transformers Work","title":"How Transformers Work: Attention to Architecture","subtitle":"A visual, ADHD-friendly interactive guide from token embeddings to multi-head self-attention.","packId":"core/general","seed":42,"audience":"Software engineers & technical learners","estimatedMinutes":35,"provenance":{"modelsUsed":["claude","openai","gemini","grok"],"generatedAt":"2026-12-18T12:00:00Z","singleModelFallback":false},"modules":[{"id":"m01-attention","title":"1. Why Attention Replaced Recurrence","bloomLevel":"understand","tldr":"RNNs process words one step at a time and forget distant context; self-attention lets every token look directly at every other token in parallel.","keyPoints":["Parallel token processing removes the sequential bottleneck of RNNs.","Queries, Keys, and Values compute dynamic relevance weights between all tokens.","Positional encodings inject word order back into a permutation-invariant layer."],"researchSources":[{"title":"Attention Is All You Need (Vaswani et al., 2017)","url":"https://arxiv.org/abs/1706.03762"}],"lessons":[{"id":"m01-l1","title":"Queries, Keys, and Values in 3 Minutes","tldr":"Think of attention like searching a library: your Query compares against every book's Key to decide how much of each Value to read.","keyPoints":["Dot product Q·K^T measures similarity between token pairs.","Scaling by 1/sqrt(d_k) keeps softmax gradients healthy.","Softmax turns raw scores into attention weights that sum to 1."],"body":"In a Transformer layer, each input token embedding is linearly projected into three vectors: Query (what I am looking for), Key (what I offer), and Value (the information I carry). Multiplying Queries by Keys yields a score matrix where every token rates every other token. Dividing by the square root of the key dimension prevents large dot products from pushing softmax into flat saturation regions. Finally, multiplying the normalized attention weights by Values produces a context-aware representation for every token simultaneously.","narration":{"voice":"en-US-AndrewMultilingualNeural","affect":"clear, warm, brisk pacing","cues":[{"slide":1,"text":"Picture trying to understand the word 'it' in a long sentence. An RNN has to carry a compressed memory step by step.","pauseMs":450},{"slide":2,"text":"Self-attention skips the bucket brigade. Every token asks a Query, checks every other token's Key, and blends their Values in parallel.","pauseMs":500}]},"media":[{"kind":"youtube","title":"3Blue1Brown — Attention in transformers, visually explained","url":"https://www.youtube.com/watch?v=eMlx5fFNoYc","alt":"Visual explanation of Q, K, V attention matrices"},{"kind":"manim-spec","title":"Scaled Dot-Product Attention Matrix Flow","sceneSpec":"Animate token embeddings projecting into Q, K, V rectangles; highlight row-by-column dot products forming a 4x4 heatmap, apply 1/sqrt(d_k) scaling, then softmax bars summing to 1."}],"exercise":{"prompt":"Why do we divide Q·K^T by sqrt(d_k) before applying softmax? Try answering before revealing the worked explanation.","hint":"Think about how the variance of a dot product grows with dimension d_k, and what happens to softmax gradients for huge logits.","workedAnswer":"If Q and K components have unit variance, their dot product has variance d_k. For large d_k (e.g., 64 or 128), logits grow large in magnitude, pushing softmax into near-one-hot saturation where gradients approach zero. Dividing by sqrt(d_k) restores unit variance and keeps gradients stable during backpropagation."}}],"quiz":[{"id":"q1","question":"What primary bottleneck of recurrent neural networks (RNNs) does self-attention eliminate?","options":["Sequential token-by-token processing that blocks GPU parallelization","The need for token embeddings before the first layer","Backpropagation through matrix multiplications","Cross-entropy loss during next-token prediction"],"correctIndex":0,"explanation":"Self-attention computes pairwise token interactions as parallel matrix multiplications instead of waiting for step t-1 to finish.","bloomLevel":"understand","confidenceCalibration":true},{"id":"q2","question":"Why must Transformers add positional encodings to token embeddings?","options":["To reduce vocabulary size before embedding lookup","Because pure self-attention is permutation-invariant and has no built-in sense of word order","To replace the softmax normalization inside attention heads","To prevent overfitting on short sentences only"],"correctIndex":1,"explanation":"Without positional encodings, shuffling the input tokens produces the exact same attention interactions.","bloomLevel":"understand","confidenceCalibration":true},{"id":"q3","question":"If d_k = 64, what scaling factor divides the Q·K^T dot products before softmax?","options":["64","32","8","4"],"correctIndex":2,"explanation":"sqrt(64) = 8, which normalizes the variance of the dot products back toward 1.","bloomLevel":"apply","confidenceCalibration":true},{"id":"q4","question":"What do the rows of the softmax(Q·K^T / sqrt(d_k)) matrix sum to?","options":["0","d_k","Sequence length N","1"],"correctIndex":3,"explanation":"Softmax normalizes each query's attention weights across all keys into a probability distribution summing to 1.","bloomLevel":"remember","confidenceCalibration":true}],"flashcards":[{"front":"Query (Q), Key (K), Value (V)","back":"Three learned linear projections of each token: Q asks what context is needed, K advertises what a token contains, and V holds the payload blended by attention weights."},{"front":"Why scale by 1/sqrt(d_k)?","back":"Prevents dot-product variance from growing with d_k, avoiding softmax saturation and vanishing gradients."}],"visualExplainer":{"title":"How Scaled Dot-Product Self-Attention Flows","nodes":[{"id":"tokens","label":"Input Tokens","sublabel":"Embeddings + Pos","col":0,"row":0},{"id":"qkv","label":"Q, K, V Vectors","sublabel":"3 Linear Projections","col":1,"row":0},{"id":"scores","label":"Q · Kᵀ / √dₖ","sublabel":"Similarity Matrix","col":2,"row":0},{"id":"softmax","label":"Softmax Weights","sublabel":"Rows sum to 1","col":1,"row":1},{"id":"output","label":"Context Vectors","sublabel":"Weights × V","col":2,"row":1}],"edges":[{"from":"tokens","to":"qkv","label":"Project"},{"from":"qkv","to":"scores","label":"Compare Q & K"},{"from":"scores","to":"softmax","label":"Normalize"},{"from":"softmax","to":"output","label":"Blend V"}],"steps":[{"caption":"Step 1: Every token enters as an embedding combined with positional encoding so order is preserved.","activeNodeIds":["tokens"],"activeEdgeIndices":[]},{"caption":"Step 2: Learned weight matrices project each token into Query (what it needs), Key (what it offers), and Value (payload).","activeNodeIds":["tokens","qkv"],"activeEdgeIndices":[0]},{"caption":"Step 3: Dot products Q·Kᵀ score every token pair in parallel, then divide by √dₖ to keep softmax gradients healthy.","activeNodeIds":["qkv","scores"],"activeEdgeIndices":[1]},{"caption":"Step 4: Softmax turns scores into attention weights summing to 1, which blend Values into context-aware token representations.","activeNodeIds":["scores","softmax","output"],"activeEdgeIndices":[2,3]}]},"videos":[{"videoId":"eMlx5fFNoYc","title":"Attention in transformers, step-by-step | Deep Learning Chapter 6","author":"3Blue1Brown","url":"https://www.youtube.com/watch?v=eMlx5fFNoYc","thumbnailUrl":"https://i.ytimg.com/vi/eMlx5fFNoYc/hqdefault.jpg"}]}]}</script>
   <script>
     (function () {
       const STORAGE_KEY = "coursesmith_library_v2";
@@ -650,6 +366,7 @@
       const healthPill = document.getElementById("health-pill");
       const topicInput = document.getElementById("topic-input");
       const modelSelect = document.getElementById("model-select");
+      const crossReviewToggle = document.getElementById("cross-review-toggle");
       const genBtn = document.getElementById("btn-generate");
       const statusBox = document.getElementById("status-box");
       const statusText = document.getElementById("status-text");
@@ -670,23 +387,17 @@
           .replace(/'/g, "&#39;");
       }
 
-      // Theme sync
       function applyTheme(t) {
         document.documentElement.setAttribute("data-theme", t);
         try { localStorage.setItem("cs_theme", t); } catch {}
-        document.querySelectorAll("[data-set-theme]").forEach((b) => {
-          b.classList.toggle("active", b.getAttribute("data-set-theme") === t);
-        });
+        document.querySelectorAll("[data-set-theme]").forEach((b) => b.classList.toggle("active", b.getAttribute("data-set-theme") === t));
       }
       try {
         const saved = localStorage.getItem("cs_theme");
         if (saved === "light" || saved === "soft" || saved === "dark") applyTheme(saved);
       } catch {}
-      document.querySelectorAll("[data-set-theme]").forEach((btn) => {
-        btn.addEventListener("click", () => applyTheme(btn.getAttribute("data-set-theme")));
-      });
+      document.querySelectorAll("[data-set-theme]").forEach((btn) => btn.addEventListener("click", () => applyTheme(btn.getAttribute("data-set-theme"))));
 
-      // Segmented controls
       document.querySelectorAll("#seg-modules .seg-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           selectedModules = Number(btn.getAttribute("data-val"));
@@ -699,12 +410,8 @@
           document.querySelectorAll("#seg-level .seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
         });
       });
-
       document.querySelectorAll(".chip").forEach((chip) => {
-        chip.addEventListener("click", () => {
-          topicInput.value = chip.getAttribute("data-topic") || "";
-          topicInput.focus();
-        });
+        chip.addEventListener("click", () => { topicInput.value = chip.getAttribute("data-topic") || ""; topicInput.focus(); });
       });
 
       function saveLibrary() {
@@ -716,11 +423,7 @@
         if (!html && entry.isSample) {
           try {
             const res = await fetch("/api/sample");
-            if (res.ok) {
-              const d = await res.json();
-              html = d.html;
-              entry.html = html;
-            }
+            if (res.ok) { const d = await res.json(); html = d.html; entry.html = html; }
           } catch {}
         }
         const blob = new Blob([html || document.documentElement.outerHTML], { type: "text/html;charset=utf-8" });
@@ -730,7 +433,59 @@
         a.click();
       }
 
-      // Native DOM Course Player (zero iframe/srcdoc issues on iOS Safari & Chrome)
+      function renderExplainerHtml(ex, expId) {
+        const colX = [20, 290, 560];
+        const rowY = [28, 162];
+        const nodeW = 180;
+        const nodeH = 74;
+        const pos = {};
+        const maxRow = (ex.nodes || []).reduce((m, n) => Math.max(m, n.row || 0), 0);
+        const svgH = maxRow > 0 ? 260 : 130;
+
+        (ex.nodes || []).forEach((n) => {
+          const x = colX[Math.max(0, Math.min(2, n.col || 0))];
+          const y = rowY[Math.max(0, Math.min(1, n.row || 0))];
+          pos[n.id] = { x, y, cx: x + nodeW / 2, cy: y + nodeH / 2 };
+        });
+
+        const edgesSvg = (ex.edges || []).map((e, idx) => {
+          const a = pos[e.from];
+          const b = pos[e.to];
+          if (!a || !b) return "";
+          const dx = b.cx - a.cx;
+          const dy = b.cy - a.cy;
+          let x1 = a.cx, y1 = a.cy, x2 = b.cx, y2 = b.cy;
+          if (Math.abs(dx) >= Math.abs(dy)) {
+            x1 = dx >= 0 ? a.x + nodeW : a.x;
+            x2 = dx >= 0 ? b.x - 6 : b.x + nodeW + 6;
+          } else {
+            y1 = dy >= 0 ? a.y + nodeH : a.y;
+            y2 = dy >= 0 ? b.y - 6 : b.y + nodeH + 6;
+          }
+          const mx = (x1 + x2) / 2;
+          const my = (y1 + y2) / 2 - 8;
+          const lbl = e.label ? '<text x="' + mx + '" y="' + my + '" text-anchor="middle" class="exp-edge-label">' + esc(e.label) + '</text>' : "";
+          return '<g class="exp-edge" data-exp-edge="' + idx + '"><line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" class="exp-line" marker-end="url(#arrow-' + expId + ')" />' + lbl + '</g>';
+        }).join("");
+
+        const nodesSvg = (ex.nodes || []).map((n) => {
+          const p = pos[n.id];
+          const sub = n.sublabel ? '<text x="' + p.cx + '" y="' + (p.y + 49) + '" text-anchor="middle" class="exp-node-sub">' + esc(n.sublabel) + '</text>' : "";
+          return '<g class="exp-node" data-exp-node="' + esc(n.id) + '"><rect x="' + p.x + '" y="' + p.y + '" width="' + nodeW + '" height="' + nodeH + '" rx="12" class="exp-rect" /><text x="' + p.cx + '" y="' + (p.y + (n.sublabel ? 30 : 41)) + '" text-anchor="middle" class="exp-node-label">' + esc(n.label) + '</text>' + sub + '</g>';
+        }).join("");
+
+        const pills = (ex.steps || []).map((_, sIdx) =>
+          '<button type="button" class="pill-btn exp-pill' + (sIdx === 0 ? " active" : "") + '" data-exp-step="' + sIdx + '">Step ' + (sIdx + 1) + '</button>'
+        ).join("");
+
+        return '<div class="p-card explainer-card" data-focus-item="true" data-explainer-id="' + expId + '" data-steps="' + esc(JSON.stringify(ex.steps || [])) + '">' +
+          '<div class="course-card-top"><span class="tag accent">Interactive Visual Explainer</span><span class="tag subtle" data-exp-counter>Step 1 / ' + (ex.steps || []).length + '</span></div>' +
+          '<h3>' + esc(ex.title) + '</h3>' +
+          '<div class="exp-stage"><svg class="exp-svg" viewBox="0 0 760 ' + svgH + '" role="img" aria-label="' + esc(ex.title) + '"><defs><marker id="arrow-' + expId + '" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor" /></marker></defs>' + edgesSvg + nodesSvg + '</svg></div>' +
+          '<p class="exp-caption" data-exp-caption>' + esc((ex.steps || [])[0]?.caption || "") + '</p>' +
+          '<div class="exp-controls"><div class="exp-btn-row"><button type="button" class="btn sm" data-exp-prev>← Prev</button><button type="button" class="btn primary sm" data-exp-play>Play</button><button type="button" class="btn sm" data-exp-next>Next →</button></div><div class="exp-pills">' + pills + '</div></div></div>';
+      }
+
       function openPlayer(entry) {
         if (!entry || !entry.course) return;
         activeEntry = entry;
@@ -739,54 +494,51 @@
 
         const totalLessons = course.modules.reduce((acc, m) => acc + (m.lessons?.length || 0), 0);
         const totalQuizzes = course.modules.reduce((acc, m) => acc + (m.quiz?.length || 0), 0);
+        const reviewTag = course.provenance?.crossModelReviewed
+          ? '<span class="tag accent">Cross-model reviewed</span>'
+          : '<span class="tag subtle">Single-model</span>';
 
-        const navHtml = course.modules
-          .map((m, idx) =>
-            '<a class="nav-item" href="#p-' + esc(m.id) + '"><span class="nav-check" data-mod-check="' + esc(m.id) + '">' + (idx + 1) + '</span><span>' + esc(m.title) + '</span></a>'
-          )
-          .join("");
+        const navHtml = course.modules.map((m, idx) =>
+          '<a class="nav-item" href="#p-' + esc(m.id) + '"><span class="nav-check" data-mod-check="' + esc(m.id) + '">' + (idx + 1) + '</span><span>' + esc(m.title) + '</span></a>'
+        ).join("");
 
-        const modsHtml = course.modules
-          .map((mod, mIdx) => {
-            const kps = (mod.keyPoints || []).map((kp) => '<li class="kp-chip">' + esc(kp) + '</li>').join("");
-            const lessons = (mod.lessons || []).map((l) => {
-              const lkps = (l.keyPoints || []).map((kp) => '<li class="kp-chip">' + esc(kp) + '</li>').join("");
-              const media = (l.media || []).map((m) => {
-                if (m.kind === "youtube" && m.url) {
-                  return '<div class="media-card"><span class="tag">Video</span><div><a href="' + esc(m.url) + '" target="_blank" rel="noopener noreferrer">' + esc(m.title) + '</a></div></div>';
-                }
-                if (m.kind === "manim-spec") {
-                  return '<div class="media-card"><span class="tag">Animation</span><div><strong>' + esc(m.title) + '</strong><p class="muted">' + esc(m.sceneSpec || "") + '</p></div></div>';
-                }
-                return '<div class="media-card"><span class="tag">' + esc(m.kind) + '</span><div>' + esc(m.title) + '</div></div>';
-              }).join("");
-              const cues = (l.narration?.cues || []).map((c, cIdx) =>
-                '<li class="cue-item" data-cue-lesson="' + esc(l.id) + '" data-cue-idx="' + cIdx + '"><span class="slide-pill">Slide ' + c.slide + '</span><span>' + esc(c.text) + '</span></li>'
-              ).join("");
-              const ex = l.exercise
-                ? '<div class="subcard"><div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.4rem"><span class="tag">Practice</span><h4>Active Recall Exercise</h4></div><p>' + esc(l.exercise.prompt) + '</p><details class="disclosure exercise-hint"><summary>Show hint</summary><p>' + esc(l.exercise.hint) + '</p></details><details class="disclosure exercise-answer"><summary>Reveal Worked Answer</summary><p>' + esc(l.exercise.workedAnswer) + '</p></details></div>'
-                : "";
-              return '<article class="p-card lesson-card" data-focus-item="true"><div class="course-card-top"><span class="tag">Lesson</span><button type="button" class="btn sm ghost btn-complete" data-complete-lesson="' + esc(l.id) + '">Mark complete</button></div><h3>' + esc(l.title) + '</h3><div class="tldr-box"><span class="tldr-label">TL;DR</span><p>' + esc(l.tldr) + '</p></div><ul class="kp-list">' + lkps + '</ul><details class="disclosure deep-dive"><summary>Read full lesson</summary><p>' + esc(l.body) + '</p></details>' + media + '<div class="subcard"><div class="narration-header"><div><strong>Slide-Synced Narration</strong> <span class="muted">(' + (l.narration?.cues?.length || 0) + ' cues)</span></div><button type="button" class="btn sm btn-audio" data-speak-lesson="' + esc(l.id) + '">Play Narration</button></div><ol class="cue-list">' + cues + '</ol></div>' + ex + '</article>';
-            }).join("");
+        const modsHtml = course.modules.map((mod, mIdx) => {
+          const kps = (mod.keyPoints || []).map((kp) => '<li class="kp-chip">' + esc(kp) + '</li>').join("");
+          const explainerHtml = mod.visualExplainer ? renderExplainerHtml(mod.visualExplainer, "p-exp-" + mIdx) : "";
+          const videosHtml = (mod.videos || []).length
+            ? '<div class="video-grid">' + mod.videos.map((v) =>
+                '<div class="p-card video-card"><button type="button" class="yt-thumb-btn" data-play-yt="' + esc(v.videoId) + '" aria-label="Play video: ' + esc(v.title) + '"><img src="' + esc(v.thumbnailUrl) + '" alt="' + esc(v.title) + '" loading="lazy" /><span class="yt-play-badge" aria-hidden="true">▶</span></button><div class="video-meta"><span class="tag accent">Verified Video</span><strong>' + esc(v.title) + '</strong><span class="muted">' + esc(v.author) + '</span></div></div>'
+              ).join("") + '</div>'
+            : "";
 
-            const quiz = (mod.quiz || []).map((q, qIdx) => {
-              const qKey = mIdx + "-" + qIdx;
-              const opts = (q.options || []).map((o, oIdx) =>
-                '<button type="button" class="quiz-opt" data-q="' + qKey + '" data-idx="' + oIdx + '" aria-pressed="false"><span class="opt-letter">' + String.fromCharCode(65 + oIdx) + '</span><span>' + esc(o) + '</span></button>'
-              ).join("");
-              return '<div class="p-card quiz-card" data-focus-item="true" data-q-card="' + qKey + '" data-correct="' + q.correctIndex + '"><div class="course-card-top"><span class="tag">Quiz ' + (qIdx + 1) + ' of ' + mod.quiz.length + '</span><span class="tag subtle">Bloom: ' + esc(q.bloomLevel) + '</span></div><p style="font-weight:600;margin:0.45rem 0 0.7rem">' + esc(q.question) + '</p><div class="confidence-row"><span class="muted">Confidence:</span><button type="button" class="pill-btn conf-btn" data-q="' + qKey + '" data-conf="low">Low</button><button type="button" class="pill-btn conf-btn" data-q="' + qKey + '" data-conf="med">Medium</button><button type="button" class="pill-btn conf-btn" data-q="' + qKey + '" data-conf="high">High</button></div><div class="quiz-opts">' + opts + '</div><div class="quiz-actions"><button type="button" class="btn primary sm btn-check-quiz" data-check-q="' + qKey + '">Check Answer</button><span class="quiz-status" id="st-' + qKey + '"></span></div><p class="quiz-feedback" id="fb-' + qKey + '" hidden>' + esc(q.explanation) + '</p></div>';
-            }).join("");
-
-            const fcs = (mod.flashcards || []).map((fc, fIdx) =>
-              '<button type="button" class="flashcard-btn" aria-expanded="false"><span class="fc-label">Card ' + (fIdx + 1) + ' of ' + mod.flashcards.length + ' · Tap to flip</span><span class="fc-front">' + esc(fc.front) + '</span><span class="fc-back" hidden>' + esc(fc.back) + '</span></button>'
+          const lessons = (mod.lessons || []).map((l) => {
+            const lkps = (l.keyPoints || []).map((kp) => '<li class="kp-chip">' + esc(kp) + '</li>').join("");
+            const cues = (l.narration?.cues || []).map((c, cIdx) =>
+              '<li class="cue-item" data-cue-lesson="' + esc(l.id) + '" data-cue-idx="' + cIdx + '"><span class="slide-pill">Slide ' + c.slide + '</span><span>' + esc(c.text) + '</span></li>'
             ).join("");
+            const ex = l.exercise
+              ? '<div class="subcard"><div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.4rem"><span class="tag">Practice</span><h4>Active Recall Exercise</h4></div><p>' + esc(l.exercise.prompt) + '</p><details class="disclosure exercise-hint"><summary>Show hint</summary><p>' + esc(l.exercise.hint) + '</p></details><details class="disclosure exercise-answer"><summary>Reveal Worked Answer</summary><p>' + esc(l.exercise.workedAnswer) + '</p></details></div>'
+              : "";
+            return '<article class="p-card lesson-card" data-focus-item="true"><div class="course-card-top"><span class="tag">Lesson</span><button type="button" class="btn sm ghost btn-complete" data-complete-lesson="' + esc(l.id) + '">Mark complete</button></div><h3>' + esc(l.title) + '</h3><div class="tldr-box"><span class="tldr-label">TL;DR</span><p>' + esc(l.tldr) + '</p></div><ul class="kp-list">' + lkps + '</ul><details class="disclosure deep-dive"><summary>Read full lesson</summary><p>' + esc(l.body) + '</p></details><div class="subcard"><div class="narration-header"><div><strong>Slide-Synced Narration</strong> <span class="muted">(' + (l.narration?.cues?.length || 0) + ' cues)</span></div><button type="button" class="btn sm btn-audio" data-speak-lesson="' + esc(l.id) + '">Play Narration</button></div><ol class="cue-list">' + cues + '</ol></div>' + ex + '</article>';
+          }).join("");
 
-            return '<section id="p-' + esc(mod.id) + '"><div class="p-card module-head"><div class="course-card-top"><span class="tag accent">Module ' + (mIdx + 1) + '</span><span class="tag subtle">Bloom: ' + esc(mod.bloomLevel) + '</span></div><h2>' + esc(mod.title) + '</h2><div class="tldr-box"><span class="tldr-label">TL;DR</span><p>' + esc(mod.tldr) + '</p></div><ul class="kp-list">' + kps + '</ul></div>' + lessons + '<h3 class="p-section-title">Confidence-Calibrated Quiz</h3>' + quiz + '<div class="flashcards-section"><h3 class="p-section-title">Flashcards</h3><div class="flashcards-grid">' + fcs + '</div></div></section>';
-          })
-          .join("");
+          const quiz = (mod.quiz || []).map((q, qIdx) => {
+            const qKey = mIdx + "-" + qIdx;
+            const opts = (q.options || []).map((o, oIdx) =>
+              '<button type="button" class="quiz-opt" data-q="' + qKey + '" data-idx="' + oIdx + '" aria-pressed="false"><span class="opt-letter">' + String.fromCharCode(65 + oIdx) + '</span><span>' + esc(o) + '</span></button>'
+            ).join("");
+            return '<div class="p-card quiz-card" data-focus-item="true" data-q-card="' + qKey + '" data-correct="' + q.correctIndex + '"><div class="course-card-top"><span class="tag">Quiz ' + (qIdx + 1) + ' of ' + mod.quiz.length + '</span><span class="tag subtle">Bloom: ' + esc(q.bloomLevel) + '</span></div><p style="font-weight:600;margin:0.45rem 0 0.7rem">' + esc(q.question) + '</p><div class="confidence-row"><span class="muted">Confidence:</span><button type="button" class="pill-btn conf-btn" data-q="' + qKey + '" data-conf="low">Low</button><button type="button" class="pill-btn conf-btn" data-q="' + qKey + '" data-conf="med">Medium</button><button type="button" class="pill-btn conf-btn" data-q="' + qKey + '" data-conf="high">High</button></div><div class="quiz-opts">' + opts + '</div><div class="quiz-actions"><button type="button" class="btn primary sm btn-check-quiz" data-check-q="' + qKey + '">Check Answer</button><span class="quiz-status" id="st-' + qKey + '"></span></div><p class="quiz-feedback" id="fb-' + qKey + '" hidden>' + esc(q.explanation) + '</p></div>';
+          }).join("");
+
+          const fcs = (mod.flashcards || []).map((fc, fIdx) =>
+            '<button type="button" class="flashcard-btn" aria-expanded="false"><span class="fc-label">Card ' + (fIdx + 1) + ' of ' + mod.flashcards.length + ' · Tap to flip</span><span class="fc-front">' + esc(fc.front) + '</span><span class="fc-back" hidden>' + esc(fc.back) + '</span></button>'
+          ).join("");
+
+          return '<section id="p-' + esc(mod.id) + '"><div class="p-card module-head"><div class="course-card-top"><span class="tag accent">Module ' + (mIdx + 1) + '</span><div style="display:flex;gap:0.4rem;align-items:center;flex-wrap:wrap"><span class="tag subtle">Bloom: ' + esc(mod.bloomLevel) + '</span><button type="button" class="btn sm ghost btn-mod-done" data-done-mod="' + esc(mod.id) + '">Mark module done</button></div></div><h2>' + esc(mod.title) + '</h2><div class="tldr-box"><span class="tldr-label">TL;DR</span><p>' + esc(mod.tldr) + '</p></div><ul class="kp-list">' + kps + '</ul></div>' + explainerHtml + videosHtml + lessons + '<h3 class="p-section-title">Confidence-Calibrated Quiz</h3>' + quiz + '<div class="flashcards-section"><h3 class="p-section-title">Flashcards</h3><div class="flashcards-grid">' + fcs + '</div></div></section>';
+        }).join("");
 
         playerMount.innerHTML =
-          '<div class="player-layout"><aside class="sidebar" id="p-sidebar"><div class="progress-wrap"><div class="progress-head"><span>Course progress</span><span id="p-pct">0%</span></div><div class="progress-track"><div class="progress-fill" id="p-fill"></div></div></div><nav class="nav-list">' + navHtml + '</nav></aside><div class="p-content"><section class="p-card p-hero"><h1>' + esc(course.title) + '</h1><p class="muted">' + esc(course.subtitle) + '</p><div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:0.75rem"><span class="tag accent">' + course.modules.length + ' modules</span><span class="tag subtle">' + totalLessons + ' lessons</span><span class="tag subtle">' + totalQuizzes + ' quiz items</span><span class="tag subtle">~' + (course.estimatedMinutes || 20) + ' min</span></div></section><div class="focus-nav"><button type="button" class="btn sm" id="p-focus-prev">← Back</button><span id="p-focus-counter" class="muted">1 / 1</span><button type="button" class="btn primary sm" id="p-focus-next">Next →</button></div>' + modsHtml + '</div></div>';
+          '<div class="player-layout"><aside class="sidebar" id="p-sidebar"><div class="progress-wrap"><div class="progress-head"><span>Course progress</span><span id="p-pct">0%</span></div><div class="progress-track"><div class="progress-fill" id="p-fill"></div></div></div><nav class="nav-list">' + navHtml + '</nav></aside><div class="p-content"><section class="p-card p-hero"><h1>' + esc(course.title) + '</h1><p class="muted">' + esc(course.subtitle) + '</p><div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:0.75rem"><span class="tag accent">' + course.modules.length + (course.modules.length === 1 ? ' module' : ' modules') + '</span><span class="tag subtle">' + totalLessons + (totalLessons === 1 ? ' lesson' : ' lessons') + '</span><span class="tag subtle">' + totalQuizzes + ' quiz items</span><span class="tag subtle">~' + (course.estimatedMinutes || 20) + ' min</span>' + reviewTag + '</div></section><div class="focus-nav"><button type="button" class="btn sm" id="p-focus-prev">← Back</button><span id="p-focus-counter" class="muted">1 / 1</span><button type="button" class="btn primary sm" id="p-focus-next">Next →</button></div>' + modsHtml + '</div></div>';
 
         wirePlayerInteractions(course);
         document.body.classList.remove("focus-mode");
@@ -795,21 +547,93 @@
         window.scrollTo(0, 0);
       }
 
+      let sprintCountdown = null;
+      function closeSprint() {
+        document.getElementById("sprint-overlay").classList.remove("open");
+        if (sprintCountdown) { clearInterval(sprintCountdown); sprintCountdown = null; }
+      }
+      document.getElementById("btn-sprint-close").addEventListener("click", closeSprint);
+
       function wirePlayerInteractions(course) {
+        // Animated SVG Explainers
+        playerMount.querySelectorAll("[data-explainer-id]").forEach((card) => {
+          const steps = JSON.parse(card.getAttribute("data-steps") || "[]");
+          if (!steps.length) return;
+          let idx = 0, timer = null;
+          const caption = card.querySelector("[data-exp-caption]");
+          const counter = card.querySelector("[data-exp-counter]");
+          const playBtn = card.querySelector("[data-exp-play]");
+          function renderStep(i) {
+            idx = (i + steps.length) % steps.length;
+            const st = steps[idx];
+            const activeNodes = new Set(st.activeNodeIds || []);
+            const activeEdges = new Set(st.activeEdgeIndices || []);
+            card.querySelectorAll("[data-exp-node]").forEach((el) => el.classList.toggle("active", activeNodes.has(el.getAttribute("data-exp-node"))));
+            card.querySelectorAll("[data-exp-edge]").forEach((el) => el.classList.toggle("active", activeEdges.has(Number(el.getAttribute("data-exp-edge")))));
+            card.querySelectorAll("[data-exp-step]").forEach((el) => el.classList.toggle("active", Number(el.getAttribute("data-exp-step")) === idx));
+            if (caption) caption.textContent = st.caption || "";
+            if (counter) counter.textContent = "Step " + (idx + 1) + " / " + steps.length;
+          }
+          function stop() { if (timer) { clearInterval(timer); timer = null; } if (playBtn) playBtn.textContent = "Play"; }
+          card.querySelector("[data-exp-prev]")?.addEventListener("click", () => { stop(); renderStep(idx - 1); });
+          card.querySelector("[data-exp-next]")?.addEventListener("click", () => { stop(); renderStep(idx + 1); });
+          card.querySelectorAll("[data-exp-step]").forEach((b) => b.addEventListener("click", () => { stop(); renderStep(Number(b.getAttribute("data-exp-step"))); }));
+          playBtn?.addEventListener("click", () => {
+            if (timer) { stop(); return; }
+            playBtn.textContent = "Pause";
+            renderStep(idx + 1);
+            timer = setInterval(() => renderStep(idx + 1), 2400);
+          });
+          renderStep(0);
+        });
+
+        // Click-to-play YouTube videos
+        playerMount.querySelectorAll("[data-play-yt]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const vid = btn.getAttribute("data-play-yt");
+            const iframe = document.createElement("iframe");
+            iframe.className = "yt-iframe";
+            iframe.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(vid) + "?autoplay=1";
+            iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+            iframe.allowFullscreen = true;
+            btn.replaceWith(iframe);
+          });
+        });
+
+        // Module + Lesson progress persisted in localStorage
+        const progKey = "cs_prog_" + (course.id || "course");
+        let savedMods = [];
+        try { savedMods = JSON.parse(localStorage.getItem(progKey) || "[]"); } catch {}
+        const doneMods = new Set(Array.isArray(savedMods) ? savedMods : []);
         const completed = new Set();
+
         function syncProgress() {
-          const total = playerMount.querySelectorAll("[data-complete-lesson]").length || 1;
-          const pct = Math.round((completed.size / total) * 100);
+          const totalMods = course.modules.length || 1;
+          let doneCount = 0;
+          course.modules.forEach((m, i) => {
+            const isDone = doneMods.has(m.id) || ((m.lessons || []).length > 0 && (m.lessons || []).every((l) => completed.has(l.id)));
+            if (isDone) doneCount++;
+            const badge = playerMount.querySelector('[data-mod-check="' + m.id + '"]');
+            if (badge) { badge.classList.toggle("done", isDone); badge.textContent = isDone ? "✓" : String(i + 1); }
+            const mBtn = playerMount.querySelector('[data-done-mod="' + m.id + '"]');
+            if (mBtn) { mBtn.classList.toggle("done", isDone); mBtn.textContent = isDone ? "✓ Module done" : "Mark module done"; }
+          });
+          const pct = Math.round((doneCount / totalMods) * 100);
           const pctEl = document.getElementById("p-pct");
           const fillEl = document.getElementById("p-fill");
           if (pctEl) pctEl.textContent = pct + "%";
           if (fillEl) fillEl.style.width = pct + "%";
-          course.modules.forEach((m) => {
-            const done = (m.lessons || []).every((l) => completed.has(l.id));
-            const b = playerMount.querySelector('[data-mod-check="' + m.id + '"]');
-            if (b) { b.classList.toggle("done", done); if (done) b.textContent = "✓"; }
-          });
+          try { localStorage.setItem(progKey, JSON.stringify(Array.from(doneMods))); } catch {}
         }
+        syncProgress();
+
+        playerMount.querySelectorAll("[data-done-mod]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-done-mod");
+            if (doneMods.has(id)) doneMods.delete(id); else doneMods.add(id);
+            syncProgress();
+          });
+        });
         playerMount.querySelectorAll("[data-complete-lesson]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const id = btn.getAttribute("data-complete-lesson");
@@ -819,6 +643,76 @@
           });
         });
 
+        // 5-Min ADHD Sprint
+        document.getElementById("btn-player-sprint").onclick = () => {
+          const steps = [];
+          const firstEx = course.modules.find((m) => m.visualExplainer)?.visualExplainer;
+          if (firstEx) steps.push({ kind: "explainer", data: firstEx });
+          course.modules.flatMap((m) => m.flashcards || []).slice(0, 3).forEach((fc) => steps.push({ kind: "flashcard", data: fc }));
+          course.modules.flatMap((m) => m.quiz || []).slice(0, 2).forEach((q) => steps.push({ kind: "quiz", data: q }));
+          steps.push({ kind: "done" });
+
+          let sIdx = 0;
+          let secs = 300;
+          const timerEl = document.getElementById("sprint-timer");
+          const bodyEl = document.getElementById("sprint-body");
+          const progEl = document.getElementById("sprint-prog");
+          const lblEl = document.getElementById("sprint-step-label");
+          const nextBtn = document.getElementById("btn-sprint-next");
+
+          function drawStep() {
+            const st = steps[sIdx];
+            progEl.style.width = Math.round(((sIdx + 1) / steps.length) * 100) + "%";
+            lblEl.textContent = st.kind === "done" ? "Sprint Complete!" : "Step " + (sIdx + 1) + " of " + (steps.length - 1);
+            nextBtn.textContent = st.kind === "done" ? "Done" : (sIdx === steps.length - 2 ? "Finish Sprint →" : "Next step →");
+
+            if (st.kind === "explainer") {
+              bodyEl.innerHTML = '<span class="tag accent">Visual Warmup</span><h3 style="margin:0.45rem 0">' + esc(st.data.title) + '</h3>' +
+                (st.data.steps || []).map((s, i) => '<div class="tldr-box" style="margin:0.45rem 0"><span class="tldr-label">Step ' + (i + 1) + '</span><p>' + esc(s.caption) + '</p></div>').join("");
+            } else if (st.kind === "flashcard") {
+              bodyEl.innerHTML = '<span class="tag">Active Recall Flashcard</span><button type="button" class="flashcard-btn" style="margin-top:0.6rem" id="sp-fc"><span class="fc-label">Tap to reveal answer</span><span class="fc-front">' + esc(st.data.front) + '</span><span class="fc-back" hidden>' + esc(st.data.back) + '</span></button>';
+              document.getElementById("sp-fc").addEventListener("click", (ev) => {
+                const b = ev.currentTarget;
+                const flipped = b.classList.toggle("flipped");
+                b.querySelector(".fc-back").hidden = !flipped;
+              });
+            } else if (st.kind === "quiz") {
+              const q = st.data;
+              bodyEl.innerHTML = '<span class="tag accent">Quick Check</span><p style="font-weight:600;margin:0.45rem 0 0.7rem">' + esc(q.question) + '</p><div class="quiz-opts">' +
+                q.options.map((o, i) => '<button type="button" class="quiz-opt sp-qopt" data-i="' + i + '"><span class="opt-letter">' + String.fromCharCode(65 + i) + '</span><span>' + esc(o) + '</span></button>').join("") +
+                '</div><p class="quiz-feedback" id="sp-qfb" hidden>' + esc(q.explanation) + '</p>';
+              bodyEl.querySelectorAll(".sp-qopt").forEach((b) => b.addEventListener("click", () => {
+                const i = Number(b.getAttribute("data-i"));
+                bodyEl.querySelectorAll(".sp-qopt").forEach((x) => {
+                  const xi = Number(x.getAttribute("data-i"));
+                  x.classList.toggle("correct", xi === q.correctIndex);
+                  if (xi === i && xi !== q.correctIndex) x.classList.add("wrong");
+                });
+                document.getElementById("sp-qfb").hidden = false;
+              }));
+            } else {
+              let count = 1;
+              try { count = Number(localStorage.getItem("cs_sprints_done") || "0") + 1; localStorage.setItem("cs_sprints_done", String(count)); } catch {}
+              bodyEl.innerHTML = '<div style="text-align:center;padding:1rem 0"><div style="font-size:2rem">⚡</div><h3>Sprint Complete!</h3><p class="muted">Great job! Total sprints completed: <strong>' + count + '</strong>.</p></div>';
+            }
+          }
+
+          nextBtn.onclick = () => {
+            if (sIdx >= steps.length - 1) { closeSprint(); return; }
+            sIdx++;
+            drawStep();
+          };
+          timerEl.textContent = "05:00";
+          if (sprintCountdown) clearInterval(sprintCountdown);
+          sprintCountdown = setInterval(() => {
+            secs = Math.max(0, secs - 1);
+            timerEl.textContent = String(Math.floor(secs / 60)).padStart(2, "0") + ":" + String(secs % 60).padStart(2, "0");
+          }, 1000);
+          drawStep();
+          document.getElementById("sprint-overlay").classList.add("open");
+        };
+
+        // Focus Mode
         const focusItems = Array.from(playerMount.querySelectorAll('[data-focus-item="true"]'));
         let focusIdx = 0;
         function updateFocus() {
@@ -826,16 +720,10 @@
           const c = document.getElementById("p-focus-counter");
           if (c) c.textContent = (focusIdx + 1) + " / " + Math.max(focusItems.length, 1);
         }
-        document.getElementById("btn-player-focus").onclick = () => {
-          document.body.classList.toggle("focus-mode");
-          updateFocus();
-        };
+        document.getElementById("btn-player-focus").onclick = () => { document.body.classList.toggle("focus-mode"); updateFocus(); };
         document.getElementById("p-focus-prev").onclick = () => { focusIdx = Math.max(0, focusIdx - 1); updateFocus(); };
         document.getElementById("p-focus-next").onclick = () => { focusIdx = Math.min(focusItems.length - 1, focusIdx + 1); updateFocus(); };
-        document.getElementById("btn-player-menu").onclick = () => {
-          const sb = document.getElementById("p-sidebar");
-          if (sb) sb.classList.toggle("open");
-        };
+        document.getElementById("btn-player-menu").onclick = () => { const sb = document.getElementById("p-sidebar"); if (sb) sb.classList.toggle("open"); };
 
         // Audio
         let audioOn = false;
@@ -843,16 +731,10 @@
         const audioBtn = document.getElementById("btn-player-audio");
         function syncAudio() { audioBtn.textContent = audioOn ? "Sound: On" : "Enable Sound"; }
         syncAudio();
-        audioBtn.onclick = () => {
-          audioOn = !audioOn;
-          try { localStorage.setItem("cs_audio", audioOn ? "on" : "off"); } catch {}
-          syncAudio();
-        };
+        audioBtn.onclick = () => { audioOn = !audioOn; try { localStorage.setItem("cs_audio", audioOn ? "on" : "off"); } catch {} syncAudio(); };
         playerMount.querySelectorAll("[data-speak-lesson]").forEach((btn) => {
           btn.addEventListener("click", () => {
-            audioOn = true;
-            try { localStorage.setItem("cs_audio", "on"); } catch {}
-            syncAudio();
+            audioOn = true; try { localStorage.setItem("cs_audio", "on"); } catch {} syncAudio();
             const lid = btn.getAttribute("data-speak-lesson");
             const cueEls = Array.from(playerMount.querySelectorAll('[data-cue-lesson="' + lid + '"]'));
             cueEls.forEach((el, i) => el.classList.toggle("active-cue", i === 0));
@@ -872,9 +754,8 @@
           });
         });
 
-        // Quizzes
-        const selOpt = {};
-        const selConf = {};
+        // Quizzes & Flashcards
+        const selOpt = {}, selConf = {};
         playerMount.querySelectorAll(".conf-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
             const q = btn.getAttribute("data-q");
@@ -914,8 +795,6 @@
             if (fb) fb.hidden = false;
           });
         });
-
-        // Flashcards
         playerMount.querySelectorAll(".flashcard-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
             const flipped = btn.classList.toggle("flipped");
@@ -927,37 +806,33 @@
       }
 
       function closePlayer() {
+        closeSprint();
         if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch {} }
         playerView.classList.remove("open");
         document.body.classList.remove("in-player", "focus-mode");
         window.scrollTo(0, 0);
       }
-
       document.getElementById("btn-close-player").addEventListener("click", closePlayer);
-      document.getElementById("btn-player-download").addEventListener("click", () => {
-        if (activeEntry) downloadEntryHtml(activeEntry);
-      });
+      document.getElementById("btn-player-download").addEventListener("click", () => { if (activeEntry) downloadEntryHtml(activeEntry); });
 
       function renderLibrary() {
         const all = [sampleEntry, ...library];
         libCount.textContent = all.length + (all.length === 1 ? " course ready" : " courses ready");
         libraryGrid.innerHTML = "";
-
         all.forEach((entry) => {
           const c = entry.course;
           const mods = c.modules?.length || 0;
+          const vids = (c.modules || []).reduce((a, m) => a + (m.videos?.length || 0), 0);
           const quizzes = (c.modules || []).reduce((a, m) => a + (m.quiz?.length || 0), 0);
-          const cards = (c.modules || []).reduce((a, m) => a + (m.flashcards?.length || 0), 0);
 
           const card = document.createElement("article");
           card.className = "course-card";
-
           const top = document.createElement("div");
           const pillRow = document.createElement("div");
           pillRow.className = "course-card-top";
           const tag = document.createElement("span");
-          tag.className = entry.isSample ? "tag accent" : "tag";
-          tag.textContent = entry.isSample ? "Sample Course" : "Generated · " + (entry.meta?.level || "intermediate");
+          tag.className = entry.isSample || c.provenance?.crossModelReviewed ? "tag accent" : "tag";
+          tag.textContent = entry.isSample ? "Sample Course" : (c.provenance?.crossModelReviewed ? "Cross-model reviewed" : "Single-model");
           const mins = document.createElement("span");
           mins.className = "tag subtle";
           mins.textContent = "~" + (c.estimatedMinutes || 20) + " min";
@@ -966,68 +841,46 @@
           const title = document.createElement("div");
           title.className = "course-title";
           title.textContent = c.title;
-
           const sub = document.createElement("p");
           sub.className = "course-sub";
           sub.textContent = c.subtitle || "";
-
           const meta = document.createElement("div");
           meta.className = "course-meta";
-          meta.textContent = mods + (mods === 1 ? " module" : " modules") + " · " + quizzes + " quizzes · " + cards + " flashcards";
-
+          meta.textContent = mods + (mods === 1 ? " module" : " modules") + (vids ? " · " + vids + (vids === 1 ? " video" : " videos") : "") + " · " + quizzes + " quizzes";
           top.append(pillRow, title, sub, meta);
 
           const actions = document.createElement("div");
           actions.className = "card-actions";
-
           const openBtn = document.createElement("button");
           openBtn.type = "button";
           openBtn.className = "btn primary sm btn-open-course";
           if (entry.isSample) openBtn.id = "btn-open-sample";
           openBtn.textContent = "Open course";
           openBtn.addEventListener("click", () => openPlayer(entry));
-
           const dlBtn = document.createElement("button");
           dlBtn.type = "button";
           dlBtn.className = "btn ghost sm";
           dlBtn.textContent = "Download HTML";
           dlBtn.addEventListener("click", () => downloadEntryHtml(entry));
-
           actions.append(openBtn, dlBtn);
-
           if (!entry.isSample) {
             const delBtn = document.createElement("button");
             delBtn.type = "button";
             delBtn.className = "btn ghost sm danger";
             delBtn.textContent = "Delete";
-            delBtn.addEventListener("click", () => {
-              library = library.filter((x) => x !== entry);
-              saveLibrary();
-              renderLibrary();
-            });
+            delBtn.addEventListener("click", () => { library = library.filter((x) => x !== entry); saveLibrary(); renderLibrary(); });
             actions.append(delBtn);
           }
-
           card.append(top, actions);
           libraryGrid.appendChild(card);
         });
       }
 
-      // Pre-fetch standalone HTML for sample in background (player already works in 0ms without waiting)
-      fetch("/api/sample")
-        .then((r) => (r.ok ? r.json() : null))
-        .then((d) => { if (d && d.html) sampleEntry.html = d.html; })
-        .catch(() => {});
-
-      fetch("/api/health")
-        .then((r) => r.json())
-        .then((d) => {
-          healthPill.innerHTML = '<span class="dot"></span><span>' + (d.liveReady ? "Live AI Ready" : "Mock Mode") + "</span>";
-          if (d.liveReady) healthPill.classList.add("ok");
-        })
-        .catch(() => {
-          healthPill.innerHTML = '<span class="dot"></span><span>Offline</span>';
-        });
+      fetch("/api/sample").then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && d.html) sampleEntry.html = d.html; }).catch(() => {});
+      fetch("/api/health").then((r) => r.json()).then((d) => {
+        healthPill.innerHTML = '<span class="dot"></span><span>' + (d.liveReady ? "Live AI Ready" : "Mock Mode") + "</span>";
+        if (d.liveReady) healthPill.classList.add("ok");
+      }).catch(() => { healthPill.innerHTML = '<span class="dot"></span><span>Offline</span>'; });
 
       renderLibrary();
 
@@ -1035,7 +888,6 @@
         e.preventDefault();
         const topic = topicInput.value.trim();
         if (topic.length < 2) return;
-
         genBtn.disabled = true;
         statusBox.hidden = false;
         statusBox.classList.remove("error");
@@ -1044,10 +896,10 @@
 
         const t0 = Date.now();
         const stages = [
-          { label: "Planning Bloom-tagged syllabus…", pct: "28%" },
-          { label: "Writing ADHD-friendly lessons & quizzes…", pct: "60%" },
-          { label: "Running deterministic validation gates…", pct: "82%" },
-          { label: "Compiling interactive course player…", pct: "94%" },
+          { label: "Planning Bloom-tagged syllabus…", pct: "26%" },
+          { label: "Authoring explainers, lessons & verifying YouTube videos…", pct: "62%" },
+          { label: crossReviewToggle.checked ? "Running cross-model critic review…" : "Running deterministic validation gates…", pct: "84%" },
+          { label: "Compiling interactive course player…", pct: "95%" },
         ];
         const timer = setInterval(() => {
           const sec = Math.floor((Date.now() - t0) / 1000);
@@ -1066,25 +918,17 @@
               modules: selectedModules,
               level: selectedLevel,
               model: modelSelect.value,
+              crossModelReview: crossReviewToggle.checked,
             }),
           });
           const data = await res.json();
           if (!res.ok) throw new Error(data.error || "Generation failed (HTTP " + res.status + ")");
-
-          const entry = {
-            id: "gen-" + Date.now(),
-            isSample: false,
-            createdAt: new Date().toISOString(),
-            course: data.course,
-            html: data.html,
-            meta: data.meta,
-          };
+          const entry = { id: "gen-" + Date.now(), isSample: false, createdAt: new Date().toISOString(), course: data.course, html: data.html, meta: data.meta };
           library.unshift(entry);
           saveLibrary();
           renderLibrary();
           progFill.style.width = "100%";
-          statusText.textContent =
-            "Ready! Built " + data.meta.moduleCount + " modules in " + (data.meta.durationMs / 1000).toFixed(1) + "s ($" + Number(data.meta.costUsd).toFixed(4) + ").";
+          statusText.textContent = "Ready! Built " + data.meta.moduleCount + " modules (" + (data.meta.videoCount || 0) + " videos) in " + (data.meta.durationMs / 1000).toFixed(1) + "s ($" + Number(data.meta.costUsd).toFixed(4) + ").";
           openPlayer(entry);
         } catch (err) {
           statusBox.classList.add("error");

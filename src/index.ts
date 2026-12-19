@@ -10,3 +10,4 @@ export * from "./pipeline/dag.js";
 export * from "./pipeline/generate.js";
 export * from "./renderer/static.js";
 export * from "./web/app.js";
+export * from "./media/youtube.js";

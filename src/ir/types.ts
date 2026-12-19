@@ -11,6 +11,41 @@ export interface ResearchSource {
   url: string;
 }
 
+export interface VerifiedVideo {
+  videoId: string;
+  title: string;
+  author: string;
+  url: string;
+  thumbnailUrl: string;
+}
+
+export interface VisualExplainerNode {
+  id: string;
+  label: string;
+  sublabel?: string;
+  col: number;
+  row: number;
+}
+
+export interface VisualExplainerEdge {
+  from: string;
+  to: string;
+  label?: string;
+}
+
+export interface VisualExplainerStep {
+  caption: string;
+  activeNodeIds: string[];
+  activeEdgeIndices?: number[];
+}
+
+export interface VisualExplainer {
+  title: string;
+  nodes: VisualExplainerNode[];
+  edges: VisualExplainerEdge[];
+  steps: VisualExplainerStep[];
+}
+
 export interface NarrationCue {
   slide: number;
   text: string;
@@ -70,6 +105,8 @@ export interface CourseModule {
   tldr: string;
   keyPoints: string[];
   researchSources?: ResearchSource[];
+  visualExplainer?: VisualExplainer;
+  videos?: VerifiedVideo[];
   lessons: Lesson[];
   quiz: QuizItem[];
   flashcards: Flashcard[];
@@ -79,6 +116,8 @@ export interface CourseProvenance {
   modelsUsed: string[];
   generatedAt: string;
   singleModelFallback: boolean;
+  crossModelReviewed?: boolean;
+  criticModel?: string;
 }
 
 export interface CourseIR {

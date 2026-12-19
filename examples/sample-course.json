@@ -149,6 +149,118 @@
           "front": "Why scale by 1/sqrt(d_k)?",
           "back": "Prevents dot-product variance from growing with d_k, avoiding softmax saturation and vanishing gradients."
         }
+      ],
+      "visualExplainer": {
+        "title": "How Scaled Dot-Product Self-Attention Flows",
+        "nodes": [
+          {
+            "id": "tokens",
+            "label": "Input Tokens",
+            "sublabel": "Embeddings + Pos",
+            "col": 0,
+            "row": 0
+          },
+          {
+            "id": "qkv",
+            "label": "Q, K, V Vectors",
+            "sublabel": "3 Linear Projections",
+            "col": 1,
+            "row": 0
+          },
+          {
+            "id": "scores",
+            "label": "Q · Kᵀ / √dₖ",
+            "sublabel": "Similarity Matrix",
+            "col": 2,
+            "row": 0
+          },
+          {
+            "id": "softmax",
+            "label": "Softmax Weights",
+            "sublabel": "Rows sum to 1",
+            "col": 1,
+            "row": 1
+          },
+          {
+            "id": "output",
+            "label": "Context Vectors",
+            "sublabel": "Weights × V",
+            "col": 2,
+            "row": 1
+          }
+        ],
+        "edges": [
+          {
+            "from": "tokens",
+            "to": "qkv",
+            "label": "Project"
+          },
+          {
+            "from": "qkv",
+            "to": "scores",
+            "label": "Compare Q & K"
+          },
+          {
+            "from": "scores",
+            "to": "softmax",
+            "label": "Normalize"
+          },
+          {
+            "from": "softmax",
+            "to": "output",
+            "label": "Blend V"
+          }
+        ],
+        "steps": [
+          {
+            "caption": "Step 1: Every token enters as an embedding combined with positional encoding so order is preserved.",
+            "activeNodeIds": [
+              "tokens"
+            ],
+            "activeEdgeIndices": []
+          },
+          {
+            "caption": "Step 2: Learned weight matrices project each token into Query (what it needs), Key (what it offers), and Value (payload).",
+            "activeNodeIds": [
+              "tokens",
+              "qkv"
+            ],
+            "activeEdgeIndices": [
+              0
+            ]
+          },
+          {
+            "caption": "Step 3: Dot products Q·Kᵀ score every token pair in parallel, then divide by √dₖ to keep softmax gradients healthy.",
+            "activeNodeIds": [
+              "qkv",
+              "scores"
+            ],
+            "activeEdgeIndices": [
+              1
+            ]
+          },
+          {
+            "caption": "Step 4: Softmax turns scores into attention weights summing to 1, which blend Values into context-aware token representations.",
+            "activeNodeIds": [
+              "scores",
+              "softmax",
+              "output"
+            ],
+            "activeEdgeIndices": [
+              2,
+              3
+            ]
+          }
+        ]
+      },
+      "videos": [
+        {
+          "videoId": "eMlx5fFNoYc",
+          "title": "Attention in transformers, step-by-step | Deep Learning Chapter 6",
+          "author": "3Blue1Brown",
+          "url": "https://www.youtube.com/watch?v=eMlx5fFNoYc",
+          "thumbnailUrl": "https://i.ytimg.com/vi/eMlx5fFNoYc/hqdefault.jpg"
+        }
       ]
     }
   ]

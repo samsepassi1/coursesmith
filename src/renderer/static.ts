@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { CourseIR } from "../ir/types.js";
+import type { CourseIR, VisualExplainer } from "../ir/types.js";
 
 function escapeHtml(value: string): string {
   return value
@@ -11,18 +11,115 @@ function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
+function renderExplainerCard(ex: VisualExplainer, expId: string): string {
+  const colX = [20, 290, 560];
+  const rowY = [28, 162];
+  const nodeW = 180;
+  const nodeH = 74;
+  const posById = new Map<string, { x: number; y: number; cx: number; cy: number }>();
+
+  const maxRow = ex.nodes.reduce((m, n) => Math.max(m, n.row), 0);
+  const svgH = maxRow > 0 ? 260 : 130;
+
+  for (const n of ex.nodes) {
+    const x = colX[Math.max(0, Math.min(2, n.col))];
+    const y = rowY[Math.max(0, Math.min(1, n.row))];
+    posById.set(n.id, { x, y, cx: x + nodeW / 2, cy: y + nodeH / 2 });
+  }
+
+  const edgesSvg = ex.edges
+    .map((e, idx) => {
+      const a = posById.get(e.from);
+      const b = posById.get(e.to);
+      if (!a || !b) return "";
+      const dx = b.cx - a.cx;
+      const dy = b.cy - a.cy;
+      let x1 = a.cx;
+      let y1 = a.cy;
+      let x2 = b.cx;
+      let y2 = b.cy;
+      if (Math.abs(dx) >= Math.abs(dy)) {
+        x1 = dx >= 0 ? a.x + nodeW : a.x;
+        x2 = dx >= 0 ? b.x - 6 : b.x + nodeW + 6;
+      } else {
+        y1 = dy >= 0 ? a.y + nodeH : a.y;
+        y2 = dy >= 0 ? b.y - 6 : b.y + nodeH + 6;
+      }
+      const mx = (x1 + x2) / 2;
+      const my = (y1 + y2) / 2 - 8;
+      const labelSvg = e.label
+        ? `<text x="${mx}" y="${my}" text-anchor="middle" class="exp-edge-label">${escapeHtml(e.label)}</text>`
+        : "";
+      return `<g class="exp-edge" data-exp-edge="${idx}">
+        <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="exp-line" marker-end="url(#arrow-${expId})" />
+        ${labelSvg}
+      </g>`;
+    })
+    .join("");
+
+  const nodesSvg = ex.nodes
+    .map((n) => {
+      const p = posById.get(n.id)!;
+      const sub = n.sublabel
+        ? `<text x="${p.cx}" y="${p.y + 49}" text-anchor="middle" class="exp-node-sub">${escapeHtml(n.sublabel)}</text>`
+        : "";
+      return `<g class="exp-node" data-exp-node="${escapeHtml(n.id)}">
+        <rect x="${p.x}" y="${p.y}" width="${nodeW}" height="${nodeH}" rx="12" class="exp-rect" />
+        <text x="${p.cx}" y="${p.y + (n.sublabel ? 30 : 41)}" text-anchor="middle" class="exp-node-label">${escapeHtml(n.label)}</text>
+        ${sub}
+      </g>`;
+    })
+    .join("");
+
+  const stepPills = ex.steps
+    .map(
+      (_, sIdx) =>
+        `<button type="button" class="pill-btn exp-pill${sIdx === 0 ? " active" : ""}" data-exp-step="${sIdx}">Step ${sIdx + 1}</button>`
+    )
+    .join("");
+
+  const stepsJson = escapeHtml(JSON.stringify(ex.steps));
+
+  return `<div class="card explainer-card" data-focus-item="true" data-explainer-id="${expId}" data-steps="${stepsJson}">
+    <div class="card-top">
+      <span class="tag accent">Interactive Visual Explainer</span>
+      <span class="tag subtle" data-exp-counter>Step 1 / ${ex.steps.length}</span>
+    </div>
+    <h3>${escapeHtml(ex.title)}</h3>
+    <div class="exp-stage">
+      <svg class="exp-svg" viewBox="0 0 760 ${svgH}" role="img" aria-label="${escapeHtml(ex.title)}">
+        <defs>
+          <marker id="arrow-${expId}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor" />
+          </marker>
+        </defs>
+        ${edgesSvg}
+        ${nodesSvg}
+      </svg>
+    </div>
+    <p class="exp-caption" data-exp-caption>${escapeHtml(ex.steps[0]?.caption ?? "")}</p>
+    <div class="exp-controls">
+      <div class="exp-btn-row">
+        <button type="button" class="btn sm" data-exp-prev>← Prev</button>
+        <button type="button" class="btn primary sm" data-exp-play>Play</button>
+        <button type="button" class="btn sm" data-exp-next>Next →</button>
+      </div>
+      <div class="exp-pills">${stepPills}</div>
+    </div>
+  </div>`;
+}
+
 /**
  * Deterministically renders a validated Course IR into a self-contained HTML string.
  * Same Course IR always produces byte-identical output.
- * Features: Light / Soft / Dark theme switcher, 2-column desktop sidebar + 760px reading column,
- * mobile 390px slide-out drawer, ADHD-first TL;DR + key-point chips, Focus Mode,
- * iOS tap-to-unlock slide-synced TTS narration, confidence-calibrated quizzes with Check Answer,
- * interactive flip flashcards with counter, worked-answer exercises, and portable JSON export.
  */
 export function renderCourseHtml(course: CourseIR): string {
   const safeJson = JSON.stringify(course).replace(/</g, "\\u003c");
   const totalLessons = course.modules.reduce((acc, m) => acc + m.lessons.length, 0);
   const totalQuizzes = course.modules.reduce((acc, m) => acc + m.quiz.length, 0);
+  const reviewBadge = course.provenance?.crossModelReviewed
+    ? `<span class="tag accent">Cross-model reviewed</span>`
+    : `<span class="tag subtle">Single-model</span>`;
 
   const sidebarItemsHtml = course.modules
     .map(
@@ -49,22 +146,33 @@ export function renderCourseHtml(course: CourseIR): string {
             .join(" · ")}</div>`
         : "";
 
+      const explainerHtml = mod.visualExplainer
+        ? renderExplainerCard(mod.visualExplainer, `exp-${mIdx}`)
+        : "";
+
+      const videosHtml = (mod.videos ?? []).length
+        ? `<div class="video-grid">${mod.videos!
+            .map(
+              (v) =>
+                `<div class="card video-card" data-yt-id="${escapeHtml(v.videoId)}">
+                  <button type="button" class="yt-thumb-btn" data-play-yt="${escapeHtml(v.videoId)}" aria-label="Play video: ${escapeHtml(v.title)}">
+                    <img src="${escapeHtml(v.thumbnailUrl)}" alt="${escapeHtml(v.title)}" loading="lazy" />
+                    <span class="yt-play-badge" aria-hidden="true">▶</span>
+                  </button>
+                  <div class="video-meta">
+                    <span class="tag accent">Verified Video</span>
+                    <strong>${escapeHtml(v.title)}</strong>
+                    <span class="muted">${escapeHtml(v.author)}</span>
+                  </div>
+                </div>`
+            )
+            .join("")}</div>`
+        : "";
+
       const lessonsHtml = mod.lessons
         .map((lesson) => {
           const lessonPoints = lesson.keyPoints
             .map((kp) => `<li class="kp-chip">${escapeHtml(kp)}</li>`)
-            .join("");
-
-          const mediaHtml = (lesson.media ?? [])
-            .map((m) => {
-              if (m.kind === "youtube" && m.url) {
-                return `<div class="media-card"><span class="tag">Video</span><div class="media-body"><a href="${escapeHtml(m.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(m.title)}</a></div></div>`;
-              }
-              if (m.kind === "manim-spec") {
-                return `<div class="media-card"><span class="tag">Animation</span><div class="media-body"><strong>${escapeHtml(m.title)}</strong><p class="muted">${escapeHtml(m.sceneSpec ?? "")}</p></div></div>`;
-              }
-              return `<div class="media-card"><span class="tag">${escapeHtml(m.kind)}</span><div class="media-body">${escapeHtml(m.title)}</div></div>`;
-            })
             .join("");
 
           const cuesHtml = lesson.narration.cues
@@ -92,7 +200,6 @@ export function renderCourseHtml(course: CourseIR): string {
             <div class="tldr-box"><span class="tldr-label">TL;DR</span><p>${escapeHtml(lesson.tldr)}</p></div>
             <ul class="kp-list">${lessonPoints}</ul>
             <details class="disclosure deep-dive"><summary>Read full lesson</summary><p class="lesson-body">${escapeHtml(lesson.body)}</p></details>
-            ${mediaHtml}
             <div class="subcard narration-box">
               <div class="narration-header">
                 <div><strong>Slide-Synced Narration</strong> <span class="muted">(${lesson.narration.cues.length} cues)</span></div>
@@ -151,13 +258,18 @@ export function renderCourseHtml(course: CourseIR): string {
         <div class="card module-head">
           <div class="card-top">
             <span class="tag accent">Module ${mIdx + 1}</span>
-            <span class="tag subtle">Bloom: ${escapeHtml(mod.bloomLevel)}</span>
+            <div style="display:flex;gap:0.4rem;align-items:center;flex-wrap:wrap">
+              <span class="tag subtle">Bloom: ${escapeHtml(mod.bloomLevel)}</span>
+              <button type="button" class="btn-ghost btn-mod-done" data-done-mod="${escapeHtml(mod.id)}">Mark module done</button>
+            </div>
           </div>
           <h2>${escapeHtml(mod.title)}</h2>
           <div class="tldr-box"><span class="tldr-label">TL;DR</span><p>${escapeHtml(mod.tldr)}</p></div>
           <ul class="kp-list">${keyPointsHtml}</ul>
           ${sourcesHtml}
         </div>
+        ${explainerHtml}
+        ${videosHtml}
         ${lessonsHtml}
         <div class="section-block">
           <h3 class="section-title">Confidence-Calibrated Quiz</h3>
@@ -179,96 +291,35 @@ export function renderCourseHtml(course: CourseIR): string {
   <title>${escapeHtml(course.title)} — Coursesmith</title>
   <style>
     :root, [data-theme="light"] {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --surface-subtle: #f1f5f9;
-      --fg: #0f172a;
-      --muted: #475569;
-      --accent: #2563eb;
-      --accent-hover: #1d4ed8;
-      --accent-soft: #eff6ff;
-      --border: #e2e8f0;
-      --shadow: 0 1px 2px rgba(15,23,42,0.04), 0 8px 24px -16px rgba(15,23,42,0.12);
-      --ok-bg: #ecfdf5;
-      --ok-border: #10b981;
-      --ok-fg: #065f46;
-      --err-bg: #fef2f2;
-      --err-border: #ef4444;
-      --err-fg: #991b1b;
+      --bg: #f8fafc; --surface: #ffffff; --surface-subtle: #f1f5f9;
+      --fg: #0f172a; --muted: #475569; --accent: #2563eb; --accent-hover: #1d4ed8; --accent-soft: #eff6ff;
+      --border: #e2e8f0; --shadow: 0 1px 2px rgba(15,23,42,0.04), 0 8px 24px -16px rgba(15,23,42,0.12);
+      --ok-bg: #ecfdf5; --ok-border: #10b981; --ok-fg: #065f46;
+      --err-bg: #fef2f2; --err-border: #ef4444; --err-fg: #991b1b;
     }
     [data-theme="soft"] {
-      --bg: #f6f2ea;
-      --surface: #fffdf9;
-      --surface-subtle: #efe8dc;
-      --fg: #1f1d1a;
-      --muted: #5c5549;
-      --accent: #2563eb;
-      --accent-hover: #1d4ed8;
-      --accent-soft: #eef3ff;
-      --border: #e4dccb;
-      --shadow: 0 1px 2px rgba(31,29,26,0.04), 0 8px 24px -16px rgba(31,29,26,0.10);
+      --bg: #f6f2ea; --surface: #fffdf9; --surface-subtle: #efe8dc;
+      --fg: #1f1d1a; --muted: #5c5549; --accent: #2563eb; --accent-hover: #1d4ed8; --accent-soft: #eef3ff;
+      --border: #e4dccb; --shadow: 0 1px 2px rgba(31,29,26,0.04), 0 8px 24px -16px rgba(31,29,26,0.10);
     }
     [data-theme="dark"] {
-      --bg: #0b1120;
-      --surface: #111827;
-      --surface-subtle: #1e293b;
-      --fg: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #60a5fa;
-      --accent-hover: #3b82f6;
-      --accent-soft: rgba(59,130,246,0.14);
-      --border: #1f2937;
-      --shadow: 0 1px 2px rgba(0,0,0,0.35);
-      --ok-bg: rgba(16,185,129,0.15);
-      --ok-border: #10b981;
-      --ok-fg: #6ee7b7;
-      --err-bg: rgba(239,68,68,0.15);
-      --err-border: #ef4444;
-      --err-fg: #fca5a5;
+      --bg: #0b1120; --surface: #111827; --surface-subtle: #1e293b;
+      --fg: #f8fafc; --muted: #94a3b8; --accent: #60a5fa; --accent-hover: #3b82f6; --accent-soft: rgba(59,130,246,0.14);
+      --border: #1f2937; --shadow: 0 1px 2px rgba(0,0,0,0.35);
+      --ok-bg: rgba(16,185,129,0.15); --ok-border: #10b981; --ok-fg: #6ee7b7;
+      --err-bg: rgba(239,68,68,0.15); --err-border: #ef4444; --err-fg: #fca5a5;
     }
     * { box-sizing: border-box; }
     html, body { max-width: 100%; overflow-x: hidden; margin: 0; padding: 0; }
-    body {
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--fg);
-      line-height: 1.65;
-      overflow-wrap: anywhere;
-      -webkit-font-smoothing: antialiased;
-    }
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 0.65rem 1rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
+    body { font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--fg); line-height: 1.65; overflow-wrap: anywhere; -webkit-font-smoothing: antialiased; }
+    .topbar { position: sticky; top: 0; z-index: 30; background: var(--surface); border-bottom: 1px solid var(--border); padding: 0.65rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
     .topbar-left { display: flex; align-items: center; gap: 0.5rem; min-width: 0; flex: 1; }
-    .brand { font-weight: 700; font-size: 0.95rem; letter-spacing: -0.015em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .brand { font-weight: 700; font-size: 0.95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .controls { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; }
-    .btn, .pill-btn, .btn-ghost {
-      cursor: pointer;
-      font-family: inherit;
-      font-weight: 600;
-      font-size: 0.84rem;
-      border-radius: 0.6rem;
-      min-height: 36px;
-      padding: 0.4rem 0.75rem;
-      transition: background 0.15s, border-color 0.15s, color 0.15s;
-      max-width: 100%;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
+    .btn, .pill-btn, .btn-ghost { cursor: pointer; font-family: inherit; font-weight: 600; font-size: 0.84rem; border-radius: 0.6rem; min-height: 36px; padding: 0.4rem 0.75rem; max-width: 100%; white-space: nowrap; flex-shrink: 0; }
     .btn { border: 1px solid var(--border); background: var(--surface); color: var(--fg); }
-    .btn:hover { border-color: var(--accent); color: var(--accent); }
     .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .btn.primary:hover { background: var(--accent-hover); color: #fff; }
+    .btn.sm { min-height: 34px; padding: 0.34rem 0.65rem; font-size: 0.8rem; }
     .btn-ghost { border: 1px solid transparent; background: var(--surface-subtle); color: var(--muted); }
     .btn-ghost.done { background: var(--ok-bg); color: var(--ok-fg); border-color: var(--ok-border); }
     .theme-seg { display: inline-flex; background: var(--surface-subtle); padding: 2px; border-radius: 0.6rem; border: 1px solid var(--border); }
@@ -276,126 +327,67 @@ export function renderCourseHtml(course: CourseIR): string {
     .theme-seg button.active { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
     .menu-toggle { display: none; }
 
-    .layout {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 1.25rem 1rem 3rem;
-      display: grid;
-      grid-template-columns: 260px minmax(0, 760px);
-      gap: 1.5rem;
-      align-items: start;
-      justify-content: center;
-    }
-    .sidebar {
-      position: sticky;
-      top: 4.5rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 0.9rem;
-      padding: 1rem;
-      box-shadow: var(--shadow);
-    }
+    .layout { max-width: 1120px; margin: 0 auto; padding: 1.25rem 1rem 3rem; display: grid; grid-template-columns: 260px minmax(0, 760px); gap: 1.5rem; align-items: start; justify-content: center; }
+    .sidebar { position: sticky; top: 4.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: 0.9rem; padding: 1rem; box-shadow: var(--shadow); }
     .progress-wrap { margin-bottom: 1rem; }
     .progress-head { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 0.35rem; }
     .progress-track { height: 7px; border-radius: 999px; background: var(--surface-subtle); overflow: hidden; }
     .progress-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 999px; transition: width 0.25s ease; }
     .nav-list { display: grid; gap: 0.35rem; }
-    .nav-item {
-      display: flex;
-      align-items: center;
-      gap: 0.55rem;
-      padding: 0.48rem 0.55rem;
-      border-radius: 0.6rem;
-      text-decoration: none;
-      color: var(--fg);
-      font-size: 0.86rem;
-      font-weight: 500;
-    }
-    .nav-item:hover { background: var(--surface-subtle); }
-    .nav-check {
-      width: 22px;
-      height: 22px;
-      flex: 0 0 22px;
-      border-radius: 999px;
-      background: var(--surface-subtle);
-      color: var(--muted);
-      font-size: 0.74rem;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
+    .nav-item { display: flex; align-items: center; gap: 0.55rem; padding: 0.48rem 0.55rem; border-radius: 0.6rem; text-decoration: none; color: var(--fg); font-size: 0.86rem; font-weight: 500; }
+    .nav-check { width: 22px; height: 22px; flex: 0 0 22px; border-radius: 999px; background: var(--surface-subtle); color: var(--muted); font-size: 0.74rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
     .nav-check.done { background: var(--ok-bg); color: var(--ok-fg); border: 1px solid var(--ok-border); }
 
     .content { min-width: 0; }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 0.95rem;
-      padding: 1.35rem;
-      margin-bottom: 1rem;
-      box-shadow: var(--shadow);
-    }
-    .hero h1 { font-size: 1.65rem; line-height: 1.22; letter-spacing: -0.025em; margin: 0 0 0.45rem 0; }
-    .hero-meta { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.85rem; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 0.95rem; padding: 1.35rem; margin-bottom: 1rem; box-shadow: var(--shadow); }
+    .hero h1 { font-size: 1.65rem; line-height: 1.22; letter-spacing: -0.025em; margin: 0 0 0.45rem; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.85rem; }
     .card-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
-    h2 { font-size: 1.28rem; letter-spacing: -0.02em; margin: 0 0 0.6rem 0; line-height: 1.3; }
-    h3 { font-size: 1.12rem; letter-spacing: -0.015em; margin: 0 0 0.6rem 0; line-height: 1.35; }
+    h2 { font-size: 1.28rem; letter-spacing: -0.02em; margin: 0 0 0.6rem; }
+    h3 { font-size: 1.12rem; margin: 0 0 0.6rem; }
     h4 { font-size: 0.98rem; margin: 0; }
-    .section-title { font-size: 0.92rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 1.25rem 0 0.65rem 0.2rem; }
+    .section-title { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 1.25rem 0 0.65rem 0.2rem; }
     .tag { display: inline-flex; align-items: center; font-size: 0.74rem; font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 999px; background: var(--surface-subtle); color: var(--fg); }
     .tag.accent { background: var(--accent-soft); color: var(--accent); }
     .tag.subtle { color: var(--muted); }
     .muted { color: var(--muted); font-size: 0.9rem; margin: 0; }
 
-    .tldr-box {
-      background: var(--accent-soft);
-      border-left: 3px solid var(--accent);
-      border-radius: 0.55rem;
-      padding: 0.75rem 0.95rem;
-      margin: 0.75rem 0;
-    }
+    /* Interactive Animated SVG Explainer */
+    .exp-stage { background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 0.75rem; padding: 0.65rem; margin: 0.5rem 0 0.75rem; }
+    .exp-svg { width: 100%; height: auto; display: block; color: var(--muted); }
+    .exp-rect { fill: var(--surface); stroke: var(--border); stroke-width: 1.8; transition: stroke 0.25s, fill 0.25s, filter 0.25s; }
+    .exp-node-label { fill: var(--fg); font-size: 13px; font-weight: 700; font-family: inherit; }
+    .exp-node-sub { fill: var(--muted); font-size: 10.5px; font-weight: 500; font-family: inherit; }
+    .exp-node.active .exp-rect { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2.6; }
+    .exp-line { stroke: var(--border); stroke-width: 2.2; transition: stroke 0.25s; }
+    .exp-edge.active { color: var(--accent); }
+    .exp-edge.active .exp-line { stroke: var(--accent); stroke-width: 2.8; stroke-dasharray: 8 5; animation: csDashFlow 1.1s linear infinite; }
+    .exp-edge-label { fill: var(--muted); font-size: 10.5px; font-weight: 600; font-family: inherit; }
+    .exp-edge.active .exp-edge-label { fill: var(--accent); }
+    @keyframes csDashFlow { to { stroke-dashoffset: -26; } }
+    .exp-caption { background: var(--accent-soft); border-left: 3px solid var(--accent); border-radius: 0.5rem; padding: 0.65rem 0.85rem; margin: 0 0 0.75rem; font-weight: 500; font-size: 0.94rem; }
+    .exp-controls { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+    .exp-btn-row, .exp-pills { display: flex; gap: 0.35rem; flex-wrap: wrap; align-items: center; }
+
+    /* Verified YouTube Click-to-Play Cards */
+    .video-grid { display: grid; gap: 0.85rem; margin-bottom: 1rem; }
+    .video-card { padding: 0; overflow: hidden; margin-bottom: 0; }
+    .yt-thumb-btn { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 0; background: #000; cursor: pointer; overflow: hidden; }
+    .yt-thumb-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .yt-play-badge { position: absolute; inset: 0; margin: auto; width: 60px; height: 42px; border-radius: 12px; background: rgba(15,23,42,0.82); color: #fff; font-size: 1.15rem; display: flex; align-items: center; justify-content: center; }
+    .yt-iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; display: block; }
+    .video-meta { padding: 0.85rem 1rem; display: flex; flex-direction: column; gap: 0.25rem; align-items: flex-start; }
+
+    .tldr-box { background: var(--accent-soft); border-left: 3px solid var(--accent); border-radius: 0.55rem; padding: 0.75rem 0.95rem; margin: 0.75rem 0; }
     .tldr-label { display: inline-block; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.2rem; }
     .tldr-box p { margin: 0; font-weight: 500; }
-
     .kp-list { list-style: none; padding: 0; margin: 0.75rem 0; display: grid; gap: 0.45rem; }
-    .kp-chip {
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-radius: 0.6rem;
-      padding: 0.5rem 0.75rem;
-      font-size: 0.92rem;
-      font-weight: 500;
-    }
-    .disclosure {
-      border: 1px solid var(--border);
-      border-radius: 0.65rem;
-      padding: 0.6rem 0.85rem;
-      margin-top: 0.75rem;
-      background: var(--surface);
-    }
+    .kp-chip { background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 0.6rem; padding: 0.5rem 0.75rem; font-size: 0.92rem; font-weight: 500; }
+    .disclosure { border: 1px solid var(--border); border-radius: 0.65rem; padding: 0.6rem 0.85rem; margin-top: 0.75rem; background: var(--surface); }
     .disclosure summary { cursor: pointer; font-weight: 600; font-size: 0.92rem; color: var(--accent); }
-    .disclosure p { margin: 0.65rem 0 0 0; }
-
-    .subcard {
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-radius: 0.75rem;
-      padding: 0.9rem;
-      margin-top: 0.85rem;
-    }
+    .disclosure p { margin: 0.65rem 0 0; }
+    .subcard { background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 0.75rem; padding: 0.9rem; margin-top: 0.85rem; }
     .subcard-head { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.45rem; }
-    .media-card {
-      display: flex;
-      align-items: flex-start;
-      gap: 0.65rem;
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-radius: 0.75rem;
-      padding: 0.75rem 0.9rem;
-      margin-top: 0.75rem;
-    }
-    .media-body { min-width: 0; flex: 1; }
     .narration-header { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
     .cue-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.4rem; }
     .cue-item { display: flex; align-items: baseline; gap: 0.5rem; padding: 0.4rem 0.55rem; border-radius: 0.5rem; font-size: 0.9rem; }
@@ -407,34 +399,8 @@ export function renderCourseHtml(course: CourseIR): string {
     .pill-btn { border: 1px solid var(--border); background: var(--surface-subtle); color: var(--muted); border-radius: 999px; padding: 0.25rem 0.7rem; min-height: 32px; }
     .pill-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
     .quiz-opts { display: grid; gap: 0.5rem; }
-    .quiz-opt {
-      display: flex;
-      align-items: flex-start;
-      gap: 0.65rem;
-      text-align: left;
-      width: 100%;
-      padding: 0.7rem 0.85rem;
-      border-radius: 0.7rem;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--fg);
-      font-family: inherit;
-      font-size: 0.94rem;
-      cursor: pointer;
-    }
-    .opt-letter {
-      width: 24px;
-      height: 24px;
-      flex: 0 0 24px;
-      border-radius: 999px;
-      background: var(--surface-subtle);
-      color: var(--muted);
-      font-size: 0.78rem;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
+    .quiz-opt { display: flex; align-items: flex-start; gap: 0.65rem; text-align: left; width: 100%; padding: 0.7rem 0.85rem; border-radius: 0.7rem; border: 1px solid var(--border); background: var(--surface); color: var(--fg); font-family: inherit; font-size: 0.94rem; cursor: pointer; }
+    .opt-letter { width: 24px; height: 24px; flex: 0 0 24px; border-radius: 999px; background: var(--surface-subtle); color: var(--muted); font-size: 0.78rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
     .quiz-opt.selected { border-color: var(--accent); background: var(--accent-soft); }
     .quiz-opt.selected .opt-letter { background: var(--accent); color: #fff; }
     .quiz-opt.correct { background: var(--ok-bg); border-color: var(--ok-border); }
@@ -444,48 +410,24 @@ export function renderCourseHtml(course: CourseIR): string {
     .quiz-feedback { margin: 0.75rem 0 0; padding: 0.7rem 0.85rem; border-radius: 0.6rem; background: var(--surface-subtle); font-size: 0.92rem; }
 
     .flashcards-grid { display: grid; gap: 0.65rem; }
-    .flashcard-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 0.4rem;
-      width: 100%;
-      text-align: left;
-      padding: 1rem;
-      border-radius: 0.85rem;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--fg);
-      cursor: pointer;
-      box-shadow: var(--shadow);
-      font-family: inherit;
-    }
+    .flashcard-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem; width: 100%; text-align: left; padding: 1rem; border-radius: 0.85rem; border: 1px solid var(--border); background: var(--surface); color: var(--fg); cursor: pointer; box-shadow: var(--shadow); font-family: inherit; }
     .flashcard-btn.flipped { background: var(--accent-soft); border-color: var(--accent); }
     .fc-label { font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
     .fc-front { font-weight: 700; font-size: 1rem; }
-    .fc-back { font-size: 0.95rem; color: var(--fg); }
+    .fc-back { font-size: 0.95rem; }
+
+    /* 5-Min Sprint Modal */
+    .sprint-overlay { position: fixed; inset: 0; z-index: 60; background: rgba(15,23,42,0.55); display: none; align-items: center; justify-content: center; padding: 1rem; }
+    .sprint-overlay.open { display: flex; }
+    .sprint-modal { background: var(--surface); border: 1px solid var(--border); border-radius: 1rem; max-width: 580px; width: 100%; max-height: 90dvh; overflow-y: auto; padding: 1.25rem; box-shadow: 0 20px 50px rgba(15,23,42,0.28); }
+    .sprint-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.75rem; }
 
     .sources-row { margin-top: 0.75rem; font-size: 0.84rem; color: var(--muted); }
     .sources-label { font-weight: 700; margin-right: 0.35rem; }
     a { color: var(--accent); word-break: break-word; }
 
-    .focus-nav {
-      display: none;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.5rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 0.85rem;
-      padding: 0.75rem 1rem;
-      margin-bottom: 1rem;
-      box-shadow: var(--shadow);
-    }
-    body.focus-mode .sidebar,
-    body.focus-mode .hero,
-    body.focus-mode .module-head,
-    body.focus-mode .section-title,
-    body.focus-mode .flashcards-section { display: none; }
+    .focus-nav { display: none; justify-content: space-between; align-items: center; gap: 0.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: 0.85rem; padding: 0.75rem 1rem; margin-bottom: 1rem; box-shadow: var(--shadow); }
+    body.focus-mode .sidebar, body.focus-mode .hero, body.focus-mode .module-head, body.focus-mode .section-title, body.focus-mode .flashcards-section, body.focus-mode .video-grid { display: none; }
     body.focus-mode .layout { grid-template-columns: minmax(0, 760px); }
     body.focus-mode .focus-nav { display: flex; }
     body.focus-mode [data-focus-item="true"] { display: none; }
@@ -504,7 +446,7 @@ export function renderCourseHtml(course: CourseIR): string {
 <body>
   <header class="topbar">
     <div class="topbar-left">
-      <button type="button" class="btn menu-toggle" id="btn-menu">Modules</button>
+      <button type="button" class="btn sm menu-toggle" id="btn-menu">Modules</button>
       <div class="brand">${escapeHtml(course.title)}</div>
     </div>
     <div class="controls">
@@ -513,9 +455,10 @@ export function renderCourseHtml(course: CourseIR): string {
         <button type="button" data-set-theme="soft">Soft</button>
         <button type="button" data-set-theme="dark">Dark</button>
       </div>
-      <button type="button" class="btn" id="btn-audio-unlock">Enable Sound</button>
-      <button type="button" class="btn" id="btn-focus">Focus Mode</button>
-      <button type="button" class="btn" id="btn-export">Export IR</button>
+      <button type="button" class="btn sm primary" id="btn-sprint">⚡ 5-Min Sprint</button>
+      <button type="button" class="btn sm" id="btn-audio-unlock">Enable Sound</button>
+      <button type="button" class="btn sm" id="btn-focus">Focus Mode</button>
+      <button type="button" class="btn sm" id="btn-export">Export IR</button>
     </div>
   </header>
 
@@ -537,17 +480,33 @@ export function renderCourseHtml(course: CourseIR): string {
           <span class="tag subtle">${totalLessons} ${totalLessons === 1 ? "lesson" : "lessons"}</span>
           <span class="tag subtle">${totalQuizzes} quiz items</span>
           <span class="tag subtle">~${course.estimatedMinutes ?? 20} min</span>
+          ${reviewBadge}
         </div>
       </section>
 
       <div class="focus-nav">
-        <button type="button" class="btn" id="focus-prev">← Back</button>
+        <button type="button" class="btn sm" id="focus-prev">← Back</button>
         <span id="focus-counter" class="muted">1 / 1</span>
-        <button type="button" class="btn primary" id="focus-next">Next →</button>
+        <button type="button" class="btn primary sm" id="focus-next">Next →</button>
       </div>
 
       ${modulesHtml}
     </main>
+  </div>
+
+  <div class="sprint-overlay" id="sprint-overlay" role="dialog" aria-modal="true" aria-label="5-Minute ADHD Sprint">
+    <div class="sprint-modal">
+      <div class="sprint-head">
+        <div><strong>⚡ 5-Min Sprint</strong> <span class="tag subtle" id="sprint-timer">05:00</span></div>
+        <button type="button" class="btn sm" id="btn-sprint-close">Close</button>
+      </div>
+      <div class="progress-track" style="margin-bottom:0.9rem"><div class="progress-fill" id="sprint-prog"></div></div>
+      <div id="sprint-body"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1rem;gap:0.5rem">
+        <span class="muted" id="sprint-step-label">Step 1</span>
+        <button type="button" class="btn primary sm" id="btn-sprint-next">Next step →</button>
+      </div>
+    </div>
   </div>
 
   <script id="course-ir" type="application/json">${safeJson}</script>
@@ -555,59 +514,101 @@ export function renderCourseHtml(course: CourseIR): string {
     (function () {
       const ir = JSON.parse(document.getElementById("course-ir").textContent);
 
-      // Theme switcher
       function applyTheme(t) {
         document.documentElement.setAttribute("data-theme", t);
         try { localStorage.setItem("cs_theme", t); } catch {}
-        document.querySelectorAll("[data-set-theme]").forEach((b) => {
-          b.classList.toggle("active", b.getAttribute("data-set-theme") === t);
-        });
+        document.querySelectorAll("[data-set-theme]").forEach((b) => b.classList.toggle("active", b.getAttribute("data-set-theme") === t));
       }
       try {
-        const savedTheme = localStorage.getItem("cs_theme");
-        if (savedTheme === "light" || savedTheme === "soft" || savedTheme === "dark") applyTheme(savedTheme);
+        const s = localStorage.getItem("cs_theme");
+        if (s === "light" || s === "soft" || s === "dark") applyTheme(s);
       } catch {}
-      document.querySelectorAll("[data-set-theme]").forEach((btn) => {
-        btn.addEventListener("click", () => applyTheme(btn.getAttribute("data-set-theme")));
+      document.querySelectorAll("[data-set-theme]").forEach((btn) => btn.addEventListener("click", () => applyTheme(btn.getAttribute("data-set-theme"))));
+
+      document.getElementById("btn-menu").addEventListener("click", () => document.getElementById("sidebar").classList.toggle("open"));
+
+      // Animated SVG Explainers
+      document.querySelectorAll("[data-explainer-id]").forEach((card) => {
+        const steps = JSON.parse(card.getAttribute("data-steps") || "[]");
+        if (!steps.length) return;
+        let idx = 0;
+        let timer = null;
+        const caption = card.querySelector("[data-exp-caption]");
+        const counter = card.querySelector("[data-exp-counter]");
+        const playBtn = card.querySelector("[data-exp-play]");
+
+        function renderStep(i) {
+          idx = (i + steps.length) % steps.length;
+          const st = steps[idx];
+          const activeNodes = new Set(st.activeNodeIds || []);
+          const activeEdges = new Set(st.activeEdgeIndices || []);
+          card.querySelectorAll("[data-exp-node]").forEach((el) => el.classList.toggle("active", activeNodes.has(el.getAttribute("data-exp-node"))));
+          card.querySelectorAll("[data-exp-edge]").forEach((el) => el.classList.toggle("active", activeEdges.has(Number(el.getAttribute("data-exp-edge")))));
+          card.querySelectorAll("[data-exp-step]").forEach((el) => el.classList.toggle("active", Number(el.getAttribute("data-exp-step")) === idx));
+          if (caption) caption.textContent = st.caption || "";
+          if (counter) counter.textContent = "Step " + (idx + 1) + " / " + steps.length;
+        }
+        function stop() { if (timer) { clearInterval(timer); timer = null; } if (playBtn) playBtn.textContent = "Play"; }
+        card.querySelector("[data-exp-prev]")?.addEventListener("click", () => { stop(); renderStep(idx - 1); });
+        card.querySelector("[data-exp-next]")?.addEventListener("click", () => { stop(); renderStep(idx + 1); });
+        card.querySelectorAll("[data-exp-step]").forEach((b) => b.addEventListener("click", () => { stop(); renderStep(Number(b.getAttribute("data-exp-step"))); }));
+        playBtn?.addEventListener("click", () => {
+          if (timer) { stop(); return; }
+          playBtn.textContent = "Pause";
+          renderStep(idx + 1);
+          timer = setInterval(() => renderStep(idx + 1), 2400);
+        });
+        renderStep(0);
       });
 
-      // Mobile sidebar toggle
-      const sidebar = document.getElementById("sidebar");
-      document.getElementById("btn-menu").addEventListener("click", () => sidebar.classList.toggle("open"));
+      // Click-to-play YouTube cards
+      document.querySelectorAll("[data-play-yt]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const vid = btn.getAttribute("data-play-yt");
+          const iframe = document.createElement("iframe");
+          iframe.className = "yt-iframe";
+          iframe.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(vid) + "?autoplay=1";
+          iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+          iframe.allowFullscreen = true;
+          btn.replaceWith(iframe);
+        });
+      });
 
-      // Completion progress tracking
+      // Module + Lesson progress
+      const doneMods = new Set();
       const completed = new Set();
       function updateProgress() {
-        const total = document.querySelectorAll("[data-complete-lesson]").length || 1;
-        const pct = Math.round((completed.size / total) * 100);
+        const totalMods = ir.modules.length || 1;
+        let doneCount = 0;
+        ir.modules.forEach((m, i) => {
+          const isDone = doneMods.has(m.id) || (m.lessons.length > 0 && m.lessons.every((l) => completed.has(l.id)));
+          if (isDone) doneCount++;
+          const badge = document.querySelector('[data-mod-check="' + m.id + '"]');
+          if (badge) { badge.classList.toggle("done", isDone); badge.textContent = isDone ? "✓" : String(i + 1); }
+          const mBtn = document.querySelector('[data-done-mod="' + m.id + '"]');
+          if (mBtn) { mBtn.classList.toggle("done", isDone); mBtn.textContent = isDone ? "✓ Module done" : "Mark module done"; }
+        });
+        const pct = Math.round((doneCount / totalMods) * 100);
         document.getElementById("progress-pct").textContent = pct + "%";
         document.getElementById("progress-fill").style.width = pct + "%";
-        ir.modules.forEach((m) => {
-          const allDone = m.lessons.every((l) => completed.has(l.id));
-          const badge = document.querySelector('[data-mod-check="' + m.id + '"]');
-          if (badge) {
-            badge.classList.toggle("done", allDone);
-            if (allDone) badge.textContent = "✓";
-          }
-        });
       }
+      document.querySelectorAll("[data-done-mod]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-done-mod");
+          if (doneMods.has(id)) doneMods.delete(id); else doneMods.add(id);
+          updateProgress();
+        });
+      });
       document.querySelectorAll("[data-complete-lesson]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const id = btn.getAttribute("data-complete-lesson");
-          if (completed.has(id)) {
-            completed.delete(id);
-            btn.classList.remove("done");
-            btn.textContent = "Mark complete";
-          } else {
-            completed.add(id);
-            btn.classList.add("done");
-            btn.textContent = "✓ Completed";
-          }
+          if (completed.has(id)) { completed.delete(id); btn.classList.remove("done"); btn.textContent = "Mark complete"; }
+          else { completed.add(id); btn.classList.add("done"); btn.textContent = "✓ Completed"; }
           updateProgress();
         });
       });
 
-      // Audio unlock + narration cues
+      // Audio + narration
       let audioUnlocked = false;
       try { audioUnlocked = localStorage.getItem("cs_audio") === "on"; } catch {}
       const unlockBtn = document.getElementById("btn-audio-unlock");
@@ -618,17 +619,16 @@ export function renderCourseHtml(course: CourseIR): string {
         try { localStorage.setItem("cs_audio", audioUnlocked ? "on" : "off"); } catch {}
         syncAudioLabel();
       });
-
       document.querySelectorAll("[data-speak-lesson]").forEach((btn) => {
         btn.addEventListener("click", () => {
           audioUnlocked = true;
           try { localStorage.setItem("cs_audio", "on"); } catch {}
           syncAudioLabel();
-          const lessonId = btn.getAttribute("data-speak-lesson");
-          const cueEls = Array.from(document.querySelectorAll('[data-cue-lesson="' + lessonId + '"]'));
+          const lid = btn.getAttribute("data-speak-lesson");
+          const cueEls = Array.from(document.querySelectorAll('[data-cue-lesson="' + lid + '"]'));
           cueEls.forEach((el, i) => el.classList.toggle("active-cue", i === 0));
           btn.textContent = "Playing Narration";
-          const cues = ir.modules.flatMap((m) => m.lessons).find((l) => l.id === lessonId)?.narration?.cues || [];
+          const cues = ir.modules.flatMap((m) => m.lessons).find((l) => l.id === lid)?.narration?.cues || [];
           if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined" || !cues.length) return;
           try {
             window.speechSynthesis.cancel();
@@ -639,9 +639,7 @@ export function renderCourseHtml(course: CourseIR): string {
               u.onend = () => { if (idx === cues.length - 1) btn.textContent = "Play Narration"; };
               window.speechSynthesis.speak(u);
             });
-          } catch {
-            btn.textContent = "Play Narration";
-          }
+          } catch { btn.textContent = "Play Narration"; }
         });
       });
 
@@ -652,18 +650,11 @@ export function renderCourseHtml(course: CourseIR): string {
         focusItems.forEach((el, i) => el.classList.toggle("focus-active", i === focusIdx));
         document.getElementById("focus-counter").textContent = (focusIdx + 1) + " / " + Math.max(focusItems.length, 1);
       }
-      document.getElementById("btn-focus").addEventListener("click", () => {
-        document.body.classList.toggle("focus-mode");
-        updateFocus();
-      });
-      document.getElementById("focus-prev").addEventListener("click", () => {
-        focusIdx = Math.max(0, focusIdx - 1); updateFocus();
-      });
-      document.getElementById("focus-next").addEventListener("click", () => {
-        focusIdx = Math.min(focusItems.length - 1, focusIdx + 1); updateFocus();
-      });
+      document.getElementById("btn-focus").addEventListener("click", () => { document.body.classList.toggle("focus-mode"); updateFocus(); });
+      document.getElementById("focus-prev").addEventListener("click", () => { focusIdx = Math.max(0, focusIdx - 1); updateFocus(); });
+      document.getElementById("focus-next").addEventListener("click", () => { focusIdx = Math.min(focusItems.length - 1, focusIdx + 1); updateFocus(); });
 
-      // Quiz confidence + option selection + Check Answer
+      // Quizzes
       const selectedOpt = {};
       const selectedConf = {};
       document.querySelectorAll(".conf-btn").forEach((btn) => {
@@ -691,10 +682,7 @@ export function renderCourseHtml(course: CourseIR): string {
           const card = document.querySelector('[data-q-card="' + qKey + '"]');
           const statusEl = document.getElementById("st-" + qKey);
           const fb = document.getElementById("fb-" + qKey);
-          if (!(qKey in selectedOpt)) {
-            if (statusEl) statusEl.textContent = "Select an option first.";
-            return;
-          }
+          if (!(qKey in selectedOpt)) { if (statusEl) statusEl.textContent = "Select an option first."; return; }
           const chosen = selectedOpt[qKey];
           const correct = Number(card.getAttribute("data-correct"));
           const conf = selectedConf[qKey] ? " (Confidence: " + selectedConf[qKey] + ")" : "";
@@ -719,7 +707,92 @@ export function renderCourseHtml(course: CourseIR): string {
         });
       });
 
-      // Export IR JSON
+      // 5-Min ADHD Sprint Mode
+      const sprintOverlay = document.getElementById("sprint-overlay");
+      const sprintBody = document.getElementById("sprint-body");
+      const sprintProg = document.getElementById("sprint-prog");
+      const sprintLabel = document.getElementById("sprint-step-label");
+      const sprintNext = document.getElementById("btn-sprint-next");
+      const sprintTimerEl = document.getElementById("sprint-timer");
+      let sprintSteps = [];
+      let sprintIdx = 0;
+      let sprintCountdown = null;
+
+      function buildSprintSteps() {
+        const items = [];
+        const firstEx = ir.modules.find((m) => m.visualExplainer)?.visualExplainer;
+        if (firstEx) items.push({ kind: "explainer", data: firstEx });
+        ir.modules.flatMap((m) => m.flashcards || []).slice(0, 3).forEach((fc) => items.push({ kind: "flashcard", data: fc }));
+        ir.modules.flatMap((m) => m.quiz || []).slice(0, 2).forEach((q) => items.push({ kind: "quiz", data: q }));
+        items.push({ kind: "done" });
+        return items;
+      }
+
+      function renderSprintStep() {
+        const st = sprintSteps[sprintIdx];
+        const pct = Math.round(((sprintIdx + 1) / sprintSteps.length) * 100);
+        sprintProg.style.width = pct + "%";
+        sprintLabel.textContent = st.kind === "done" ? "Sprint Complete!" : "Step " + (sprintIdx + 1) + " of " + (sprintSteps.length - 1);
+        sprintNext.textContent = sprintIdx >= sprintSteps.length - 2 ? (st.kind === "done" ? "Done" : "Finish Sprint →") : "Next step →";
+
+        if (st.kind === "explainer") {
+          const ex = st.data;
+          sprintBody.innerHTML = '<span class="tag accent">Visual Warmup</span><h3 style="margin:0.4rem 0">' + ex.title + '</h3>' +
+            ex.steps.map((s, i) => '<div class="tldr-box" style="margin:0.45rem 0"><span class="tldr-label">Step ' + (i + 1) + '</span><p>' + s.caption + '</p></div>').join("");
+        } else if (st.kind === "flashcard") {
+          sprintBody.innerHTML = '<span class="tag">Active Recall Flashcard</span><button type="button" class="flashcard-btn" style="margin-top:0.6rem" id="sp-fc"><span class="fc-label">Tap to reveal answer</span><span class="fc-front">' + st.data.front + '</span><span class="fc-back" hidden>' + st.data.back + '</span></button>';
+          document.getElementById("sp-fc").addEventListener("click", (ev) => {
+            const b = ev.currentTarget;
+            const flipped = b.classList.toggle("flipped");
+            b.querySelector(".fc-back").hidden = !flipped;
+          });
+        } else if (st.kind === "quiz") {
+          const q = st.data;
+          sprintBody.innerHTML = '<span class="tag accent">Quick Check</span><p class="quiz-q">' + q.question + '</p><div class="quiz-opts">' +
+            q.options.map((o, i) => '<button type="button" class="quiz-opt sp-qopt" data-i="' + i + '"><span class="opt-letter">' + String.fromCharCode(65 + i) + '</span><span>' + o + '</span></button>').join("") +
+            '</div><p class="quiz-feedback" id="sp-qfb" hidden>' + q.explanation + '</p>';
+          sprintBody.querySelectorAll(".sp-qopt").forEach((b) => b.addEventListener("click", () => {
+            const i = Number(b.getAttribute("data-i"));
+            sprintBody.querySelectorAll(".sp-qopt").forEach((x) => {
+              const xi = Number(x.getAttribute("data-i"));
+              x.classList.toggle("correct", xi === q.correctIndex);
+              if (xi === i && xi !== q.correctIndex) x.classList.add("wrong");
+            });
+            document.getElementById("sp-qfb").hidden = false;
+          }));
+        } else {
+          let count = 1;
+          try { count = Number(localStorage.getItem("cs_sprints_done") || "0") + 1; localStorage.setItem("cs_sprints_done", String(count)); } catch {}
+          sprintBody.innerHTML = '<div style="text-align:center;padding:1rem 0"><div style="font-size:2rem">⚡</div><h3>Sprint Complete!</h3><p class="muted">You completed a focused active-recall sprint. Total sprints completed: <strong>' + count + '</strong>.</p></div>';
+        }
+      }
+
+      function closeSprint() {
+        sprintOverlay.classList.remove("open");
+        if (sprintCountdown) { clearInterval(sprintCountdown); sprintCountdown = null; }
+      }
+      document.getElementById("btn-sprint").addEventListener("click", () => {
+        sprintSteps = buildSprintSteps();
+        sprintIdx = 0;
+        let secs = 300;
+        sprintTimerEl.textContent = "05:00";
+        if (sprintCountdown) clearInterval(sprintCountdown);
+        sprintCountdown = setInterval(() => {
+          secs = Math.max(0, secs - 1);
+          const m = String(Math.floor(secs / 60)).padStart(2, "0");
+          const s = String(secs % 60).padStart(2, "0");
+          sprintTimerEl.textContent = m + ":" + s;
+        }, 1000);
+        renderSprintStep();
+        sprintOverlay.classList.add("open");
+      });
+      document.getElementById("btn-sprint-close").addEventListener("click", closeSprint);
+      sprintNext.addEventListener("click", () => {
+        if (sprintIdx >= sprintSteps.length - 1) { closeSprint(); return; }
+        sprintIdx++;
+        renderSprintStep();
+      });
+
       document.getElementById("btn-export").addEventListener("click", () => {
         const blob = new Blob([JSON.stringify(ir, null, 2)], { type: "application/json" });
         const a = document.createElement("a");

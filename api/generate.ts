@@ -24,6 +24,7 @@ export async function POST(request: Request): Promise<Response> {
       modules?: unknown;
       level?: unknown;
       model?: unknown;
+      crossModelReview?: unknown;
       mock?: unknown;
     } | null;
 
@@ -50,6 +51,7 @@ export async function POST(request: Request): Promise<Response> {
         ? body.model
         : "gemini-3.5-flash-lite";
 
+    const crossModelReview = body?.crossModelReview === true;
     const useMock = body?.mock === true;
     const router = new ModelRoleRouter(createDefaultAdapters({ compatModel }));
 
@@ -60,6 +62,7 @@ export async function POST(request: Request): Promise<Response> {
       level,
       budgetUsd: 0.5,
       useMock,
+      crossModelReview,
       preferredProvider: useMock ? "mock" : "openai-compat",
       router,
     });
@@ -67,6 +70,8 @@ export async function POST(request: Request): Promise<Response> {
     const gateReport = runValidationGates(result.course);
     const html = renderCourseHtml(result.course);
     const durationMs = Date.now() - startedAt;
+    const explainerCount = result.course.modules.filter((m) => Boolean(m.visualExplainer)).length;
+    const videoCount = result.course.modules.reduce((acc, m) => acc + (m.videos?.length ?? 0), 0);
 
     return Response.json({
       course: result.course,
@@ -79,6 +84,9 @@ export async function POST(request: Request): Promise<Response> {
         warnings: gateReport.warnings.length,
         level,
         moduleCount: result.course.modules.length,
+        explainerCount,
+        videoCount,
+        crossModelReviewed: Boolean(result.course.provenance?.crossModelReviewed),
       },
     });
   } catch (err) {

@@ -240,3 +240,49 @@ test("ModelRoleRouter fails over from unavailable primary provider to fallback",
   );
   assert.equal(res.provider, "mock");
 });
+
+test("visualExplainer fallback builder and SVG renderer produce valid interactive explainer + Sprint Mode", async () => {
+  const { buildFallbackVisualExplainer, normalizeVisualExplainer } = await import("../src/index.js");
+  const fallback = buildFallbackVisualExplainer("Raft Consensus", "Leader election and log replication", ["Leader election", "Log replication", "Safety"]);
+  assert.equal(fallback.nodes.length, 4);
+  assert.equal(fallback.steps.length, 4);
+
+  // Malformed input safely falls back
+  const safe = normalizeVisualExplainer({ nodes: [] }, { title: "Raft", tldr: "Consensus", keyPoints: ["A", "B"] });
+  assert.equal(safe.nodes.length, 4);
+
+  const html = renderCourseHtml(sampleCourse);
+  assert.ok(html.includes("Interactive Visual Explainer"));
+  assert.ok(html.includes("exp-svg"));
+  assert.ok(html.includes("5-Min Sprint"));
+  assert.ok(html.includes("Verified Video"));
+  assert.ok(html.includes("Mark module done"));
+});
+
+test("verifyYouTubeVideo validates oEmbed payload and rejects bad IDs", async () => {
+  const { verifyYouTubeVideo } = await import("../src/index.js");
+  assert.equal(await verifyYouTubeVideo("bad-id"), null);
+
+  const fakeFetch = (async () =>
+    new Response(JSON.stringify({ title: "Attention Explained", author_name: "3Blue1Brown" }), { status: 200 })
+  ) as unknown as typeof fetch;
+
+  const verified = await verifyYouTubeVideo("eMlx5fFNoYc", 2000, fakeFetch);
+  assert.ok(verified);
+  assert.equal(verified.title, "Attention Explained");
+  assert.equal(verified.author, "3Blue1Brown");
+  assert.equal(verified.thumbnailUrl, "https://i.ytimg.com/vi/eMlx5fFNoYc/hqdefault.jpg");
+});
+
+test("rendered course stamps cross-model reviewed badge when provenance.crossModelReviewed is true", () => {
+  const reviewed: CourseIR = structuredClone(sampleCourse);
+  reviewed.provenance = {
+    modelsUsed: ["openai-compat:gemini-3.5-flash-lite", "openai-compat:anthropic/claude-sonnet-5"],
+    generatedAt: "2026-12-18T00:00:00Z",
+    singleModelFallback: false,
+    crossModelReviewed: true,
+    criticModel: "openai-compat:anthropic/claude-sonnet-5",
+  };
+  const html = renderCourseHtml(reviewed);
+  assert.ok(html.includes("Cross-model reviewed"));
+});

@@ -7,14 +7,23 @@ import type {
   MediaAsset,
   QuizItem,
   ResearchSource,
+  VerifiedVideo,
+  VisualExplainer,
+  VisualExplainerEdge,
+  VisualExplainerNode,
+  VisualExplainerStep,
 } from "../ir/types.js";
 import {
   DEFAULT_ALLOWED_MEDIA_HOSTS,
   runValidationGates,
   shuffleCourseQuizzes,
 } from "../gates/engine.js";
-import { extractJson } from "../providers/adapters.js";
-import type { ModelRoleRouter } from "../providers/router.js";
+import { findVerifiedYouTubeVideos } from "../media/youtube.js";
+import {
+  extractJson,
+  OpenAICompatibleAdapter,
+} from "../providers/adapters.js";
+import { ModelRoleRouter } from "../providers/router.js";
 import type { ModelRole, ProviderId } from "../providers/types.js";
 import { BudgetLedger } from "./budget.js";
 import { DagOrchestrator, type DagNode } from "./dag.js";
@@ -51,6 +60,8 @@ interface OutlineArtifact {
 }
 
 interface ModuleContentArtifact {
+  visualExplainer: VisualExplainer;
+  videos: VerifiedVideo[];
   lessons: Lesson[];
   quiz: QuizItem[];
   flashcards: Flashcard[];
@@ -67,6 +78,8 @@ export interface GenerateCourseOptions {
   budgetUsd?: number;
   seed?: number;
   useMock?: boolean;
+  fetchVideos?: boolean;
+  crossModelReview?: boolean;
   preferredProvider?: ProviderId;
   router: ModelRoleRouter;
 }
@@ -113,6 +126,129 @@ function filterAllowedUrl(rawUrl: unknown): string | undefined {
     // ignore malformed URL
   }
   return undefined;
+}
+
+/**
+ * Deterministic fallback builder guaranteeing every module has a clean, valid
+ * step-by-step animated SVG explainer even if a model omits or malforms it.
+ */
+export function buildFallbackVisualExplainer(
+  title: string,
+  tldr: string,
+  keyPoints: string[]
+): VisualExplainer {
+  const kp1 = keyPoints[0] ?? "Identify core inputs & constraints";
+  const kp2 = keyPoints[1] ?? "Apply the central transformation";
+  const kp3 = keyPoints[2] ?? "Verify the resulting invariant";
+  return {
+    title: clampText(`${title} — Visual Flow`, 80),
+    nodes: [
+      { id: "n1", label: "1. Input & Context", sublabel: clampText(kp1, 32), col: 0, row: 0 },
+      { id: "n2", label: "2. Core Mechanism", sublabel: clampText(kp2, 32), col: 1, row: 0 },
+      { id: "n3", label: "3. Key Invariant", sublabel: clampText(kp3, 32), col: 2, row: 0 },
+      { id: "n4", label: "4. Practical Result", sublabel: "Verified outcome", col: 1, row: 1 },
+    ],
+    edges: [
+      { from: "n1", to: "n2", label: "Feeds" },
+      { from: "n2", to: "n3", label: "Enforces" },
+      { from: "n3", to: "n4", label: "Produces" },
+    ],
+    steps: [
+      { caption: clampText(`Step 1: ${kp1}`, 200), activeNodeIds: ["n1"], activeEdgeIndices: [] },
+      { caption: clampText(`Step 2: ${kp2}`, 200), activeNodeIds: ["n1", "n2"], activeEdgeIndices: [0] },
+      { caption: clampText(`Step 3: ${kp3}`, 200), activeNodeIds: ["n2", "n3"], activeEdgeIndices: [1] },
+      { caption: clampText(`Step 4: ${tldr}`, 200), activeNodeIds: ["n3", "n4"], activeEdgeIndices: [2] },
+    ],
+  };
+}
+
+export function normalizeVisualExplainer(
+  raw: unknown,
+  mod: Pick<OutlineModuleSpec, "title" | "tldr" | "keyPoints">
+): VisualExplainer {
+  if (!raw || typeof raw !== "object") {
+    return buildFallbackVisualExplainer(mod.title, mod.tldr, mod.keyPoints);
+  }
+  const rec = raw as Record<string, unknown>;
+  const rawNodes = Array.isArray(rec.nodes) ? rec.nodes : [];
+  const rawEdges = Array.isArray(rec.edges) ? rec.edges : [];
+  const rawSteps = Array.isArray(rec.steps) ? rec.steps : [];
+
+  const seenIds = new Set<string>();
+  const nodes: VisualExplainerNode[] = [];
+  for (let i = 0; i < Math.min(rawNodes.length, 6); i++) {
+    const n = rawNodes[i] as Record<string, unknown>;
+    const id = clampText(String(n?.id ?? `n${i + 1}`), 24).replace(/[^a-zA-Z0-9_-]/g, "") || `n${i + 1}`;
+    if (seenIds.has(id)) continue;
+    seenIds.add(id);
+    const col = Number.isFinite(Number(n?.col))
+      ? Math.max(0, Math.min(2, Math.round(Number(n.col))))
+      : i % 3;
+    const row = Number.isFinite(Number(n?.row))
+      ? Math.max(0, Math.min(1, Math.round(Number(n.row))))
+      : Math.floor(i / 3);
+    nodes.push({
+      id,
+      label: clampText(String(n?.label ?? `Step ${i + 1}`), 34),
+      sublabel: n?.sublabel ? clampText(String(n.sublabel), 36) : undefined,
+      col,
+      row,
+    });
+  }
+
+  if (nodes.length < 3) {
+    return buildFallbackVisualExplainer(mod.title, mod.tldr, mod.keyPoints);
+  }
+
+  const edges: VisualExplainerEdge[] = [];
+  for (const eRaw of rawEdges.slice(0, 8)) {
+    const e = eRaw as Record<string, unknown>;
+    const from = String(e?.from ?? "");
+    const to = String(e?.to ?? "");
+    if (seenIds.has(from) && seenIds.has(to) && from !== to) {
+      edges.push({
+        from,
+        to,
+        label: e?.label ? clampText(String(e.label), 24) : undefined,
+      });
+    }
+  }
+  if (edges.length === 0) {
+    for (let i = 0; i < nodes.length - 1; i++) {
+      edges.push({ from: nodes[i].id, to: nodes[i + 1].id });
+    }
+  }
+
+  const steps: VisualExplainerStep[] = [];
+  for (const sRaw of rawSteps.slice(0, 5)) {
+    const s = sRaw as Record<string, unknown>;
+    const caption = clampText(String(s?.caption ?? ""), 220);
+    if (!caption) continue;
+    const activeNodeIds = Array.isArray(s?.activeNodeIds)
+      ? s.activeNodeIds.map(String).filter((id) => seenIds.has(id))
+      : [];
+    const activeEdgeIndices = Array.isArray(s?.activeEdgeIndices)
+      ? s.activeEdgeIndices
+          .map(Number)
+          .filter((idx) => Number.isInteger(idx) && idx >= 0 && idx < edges.length)
+      : [];
+    steps.push({
+      caption,
+      activeNodeIds: activeNodeIds.length > 0 ? activeNodeIds : [nodes[Math.min(steps.length, nodes.length - 1)].id],
+      activeEdgeIndices,
+    });
+  }
+
+  if (steps.length < 2) {
+    return buildFallbackVisualExplainer(mod.title, mod.tldr, mod.keyPoints);
+  }
+
+  return {
+    title: clampText(String(rec.title ?? `${mod.title} — Visual Flow`), 90),
+    nodes,
+    edges,
+    steps,
+  };
 }
 
 async function completeJsonWithRepair<T>(
@@ -225,7 +361,7 @@ function normalizeModuleContent(
   raw: unknown,
   mod: OutlineModuleSpec,
   mIdx: number
-): Omit<ModuleContentArtifact, "provider" | "model"> {
+): Omit<ModuleContentArtifact, "provider" | "model" | "videos"> {
   const obj = raw as Record<string, unknown>;
   const rawLessons = Array.isArray(obj?.lessons) ? obj.lessons : [];
   const rawQuiz = Array.isArray(obj?.quiz) ? obj.quiz : [];
@@ -233,6 +369,8 @@ function normalizeModuleContent(
 
   if (rawLessons.length === 0) throw new Error("Module content must include at least 1 lesson");
   if (rawQuiz.length < 2) throw new Error("Module content must include at least 2 quiz questions");
+
+  const visualExplainer = normalizeVisualExplainer(obj.visualExplainer, mod);
 
   const lessons: Lesson[] = rawLessons.slice(0, 2).map((l, lIdx) => {
     const rec = l as Record<string, unknown>;
@@ -294,14 +432,6 @@ function normalizeModuleContent(
           .filter((x): x is MediaAsset => x !== null)
       : [];
 
-    if (media.length === 0) {
-      media.push({
-        kind: "manim-spec",
-        title: `${title} Visual Walkthrough`,
-        sceneSpec: `Animate inputs, state transitions, and key invariants of ${title}.`,
-      });
-    }
-
     const exRec = (rec.exercise ?? {}) as Record<string, unknown>;
     const exercise = {
       prompt: clampText(
@@ -312,10 +442,7 @@ function normalizeModuleContent(
         String(exRec.hint ?? "Focus on the bottleneck solved and the invariant preserved."),
         220
       ),
-      workedAnswer: clampText(
-        String(exRec.workedAnswer ?? body.slice(0, 280)),
-        480
-      ),
+      workedAnswer: clampText(String(exRec.workedAnswer ?? body.slice(0, 280)), 480),
     };
 
     return {
@@ -373,90 +500,97 @@ function normalizeModuleContent(
         })
       : [{ front: mod.title, back: mod.tldr }];
 
-  return { lessons, quiz, flashcards };
+  return { visualExplainer, lessons, quiz, flashcards };
 }
 
 export function buildMockCourseIr(topic: string, seed = 42, moduleCount = 2): CourseIR {
   const slug = slugify(topic);
-  const modules: CourseModule[] = Array.from({ length: Math.max(1, moduleCount) }, (_, idx) => ({
-    id: `m${String(idx + 1).padStart(2, "0")}-part-${idx + 1}`,
-    title: `${idx + 1}. Core Concepts of ${topic} (Part ${idx + 1})`,
-    bloomLevel: idx === 0 ? "understand" : "apply",
-    tldr: `Build a clear mental model of ${topic} part ${idx + 1}, why it exists, and how its core pieces interact.`,
-    keyPoints: [
+  const modules: CourseModule[] = Array.from({ length: Math.max(1, moduleCount) }, (_, idx) => {
+    const title = `${idx + 1}. Core Concepts of ${topic} (Part ${idx + 1})`;
+    const tldr = `Build a clear mental model of ${topic} part ${idx + 1}, why it exists, and how its core pieces interact.`;
+    const keyPoints = [
       `Identify the core bottleneck ${topic} solves in stage ${idx + 1}.`,
       `Trace inputs to outputs with a visual diagram.`,
       `Test understanding through confidence-calibrated retrieval.`,
-    ],
-    lessons: [
-      {
-        id: `m${String(idx + 1).padStart(2, "0")}-l1`,
-        title: `First Principles of ${topic} (${idx + 1})`,
-        tldr: `Start from the simplest working example of ${topic} before adding complexity.`,
-        keyPoints: [
-          "Anchor new ideas to a concrete visual metaphor.",
-          "Separate invariants from implementation details.",
-        ],
-        body: `Every strong mastery path in ${topic} begins with a minimal mental model: what goes in, what transformation occurs, and what invariant is preserved at the output.`,
-        narration: {
-          voice: "en-US-AndrewMultilingualNeural",
-          affect: "clear, upbeat",
-          cues: [
-            { slide: 1, text: `Welcome to ${topic} module ${idx + 1}. Let us start with the big picture.`, pauseMs: 400 },
-            { slide: 2, text: "Notice how each component enforces one clear responsibility.", pauseMs: 400 },
+    ];
+    return {
+      id: `m${String(idx + 1).padStart(2, "0")}-part-${idx + 1}`,
+      title,
+      bloomLevel: idx === 0 ? "understand" : "apply",
+      tldr,
+      keyPoints,
+      visualExplainer: buildFallbackVisualExplainer(title, tldr, keyPoints),
+      videos: [],
+      lessons: [
+        {
+          id: `m${String(idx + 1).padStart(2, "0")}-l1`,
+          title: `First Principles of ${topic} (${idx + 1})`,
+          tldr: `Start from the simplest working example of ${topic} before adding complexity.`,
+          keyPoints: [
+            "Anchor new ideas to a concrete visual metaphor.",
+            "Separate invariants from implementation details.",
           ],
-        },
-        media: [
-          {
-            kind: "manim-spec",
-            title: `${topic} Conceptual Flow ${idx + 1}`,
-            sceneSpec: `Animate core blocks of ${topic} connecting left-to-right with highlighted state transitions.`,
+          body: `Every strong mastery path in ${topic} begins with a minimal mental model: what goes in, what transformation occurs, and what invariant is preserved at the output.`,
+          narration: {
+            voice: "en-US-AndrewMultilingualNeural",
+            affect: "clear, upbeat",
+            cues: [
+              { slide: 1, text: `Welcome to ${topic} module ${idx + 1}. Let us start with the big picture.`, pauseMs: 400 },
+              { slide: 2, text: "Notice how each component enforces one clear responsibility.", pauseMs: 400 },
+            ],
           },
-        ],
-        exercise: {
-          prompt: `Explain ${topic} module ${idx + 1} in two plain sentences to a teammate.`,
-          hint: "Focus on the bottleneck it solves and the key mechanism.",
-          workedAnswer: `${topic} solves a recurring coordination or representation bottleneck by introducing a structured abstraction with clear invariants.`,
+          media: [
+            {
+              kind: "manim-spec",
+              title: `${topic} Conceptual Flow ${idx + 1}`,
+              sceneSpec: `Animate core blocks of ${topic} connecting left-to-right with highlighted state transitions.`,
+            },
+          ],
+          exercise: {
+            prompt: `Explain ${topic} module ${idx + 1} in two plain sentences to a teammate.`,
+            hint: "Focus on the bottleneck it solves and the key mechanism.",
+            workedAnswer: `${topic} solves a recurring coordination or representation bottleneck by introducing a structured abstraction with clear invariants.`,
+          },
         },
-      },
-    ],
-    quiz: [
-      {
-        id: `m${idx + 1}-q1`,
-        question: `What is the primary goal of Module ${idx + 1} in ${topic}?`,
-        options: [
-          "Establish a clear mental model of inputs, mechanism, and invariants",
-          "Memorize obscure syntax without context",
-          "Skip fundamentals and jump straight to production tuning",
-          "Avoid all visual representations",
-        ],
-        correctIndex: 0,
-        explanation: "A strong mental model accelerates every later module.",
-        bloomLevel: "understand",
-        confidenceCalibration: true,
-      },
-      {
-        id: `m${idx + 1}-q2`,
-        question: "Why does Coursesmith pair every lesson with a TL;DR and key points?",
-        options: [
-          "To lower cognitive load and support ADHD-friendly scanning",
-          "To increase page word count",
-          "To hide explanations permanently",
-          "To disable quizzes",
-        ],
-        correctIndex: 0,
-        explanation: "Chunked summaries and visual emphasis reduce friction and boost retention.",
-        bloomLevel: "understand",
-        confidenceCalibration: true,
-      },
-    ],
-    flashcards: [
-      {
-        front: `Core purpose of ${topic} (Part ${idx + 1})`,
-        back: `Provides a structured mental model and practical workflow for ${topic}.`,
-      },
-    ],
-  }));
+      ],
+      quiz: [
+        {
+          id: `m${idx + 1}-q1`,
+          question: `What is the primary goal of Module ${idx + 1} in ${topic}?`,
+          options: [
+            "Establish a clear mental model of inputs, mechanism, and invariants",
+            "Memorize obscure syntax without context",
+            "Skip fundamentals and jump straight to production tuning",
+            "Avoid all visual representations",
+          ],
+          correctIndex: 0,
+          explanation: "A strong mental model accelerates every later module.",
+          bloomLevel: "understand",
+          confidenceCalibration: true,
+        },
+        {
+          id: `m${idx + 1}-q2`,
+          question: "Why does Coursesmith pair every lesson with a TL;DR and key points?",
+          options: [
+            "To lower cognitive load and support ADHD-friendly scanning",
+            "To increase page word count",
+            "To hide explanations permanently",
+            "To disable quizzes",
+          ],
+          correctIndex: 0,
+          explanation: "Chunked summaries and visual emphasis reduce friction and boost retention.",
+          bloomLevel: "understand",
+          confidenceCalibration: true,
+        },
+      ],
+      flashcards: [
+        {
+          front: `Core purpose of ${topic} (Part ${idx + 1})`,
+          back: `Provides a structured mental model and practical workflow for ${topic}.`,
+        },
+      ],
+    };
+  });
 
   return {
     schemaVersion: "1.0.0",
@@ -471,6 +605,7 @@ export function buildMockCourseIr(topic: string, seed = 42, moduleCount = 2): Co
       modelsUsed: ["mock"],
       generatedAt: "2026-12-18T00:00:00Z",
       singleModelFallback: true,
+      crossModelReviewed: false,
     },
     modules,
   };
@@ -478,16 +613,19 @@ export function buildMockCourseIr(topic: string, seed = 42, moduleCount = 2): Co
 
 /**
  * Executes the full Coursesmith DAG:
- *   outline -> per-module lesson/quiz/flashcard nodes -> assemble + shuffle + hard gates.
+ *   outline -> per-module (visualExplainer + verified YouTube videos + lessons/quiz/flashcards)
+ *           -> optional cross-model critic pass -> assemble + shuffle + hard gates.
  */
 export async function generateCourse(
   options: GenerateCourseOptions
 ): Promise<GenerateCourseResult> {
   const packId = options.packId ?? "core/general";
-  const level = options.level ?? "intermediate";
   const moduleCount = Math.max(1, Math.min(6, options.moduleCount ?? 2));
+  const level = options.level ?? "intermediate";
   const seed = options.seed ?? 42;
   const budgetCap = options.budgetUsd ?? 1.0;
+  const shouldFetchVideos = options.fetchVideos ?? !options.useMock;
+  const shouldCrossReview = Boolean(options.crossModelReview && !options.useMock);
 
   const store = new ArtifactStore(options.outDir);
   const existingJournal = store.loadJournal("run-1", options.topic, packId);
@@ -548,7 +686,7 @@ export async function generateCourse(
     {
       id: "outline",
       deps: [],
-      cacheInput: { topic: options.topic, packId, moduleCount, level, v: 2 },
+      cacheInput: { topic: options.topic, packId, moduleCount, level, v: 3 },
       run: async () => {
         const result = await completeJsonWithRepair<Omit<OutlineArtifact, "provider" | "model">>(
           options.router,
@@ -593,24 +731,50 @@ Include exactly ${moduleCount} modules. For researchSources, only include real h
     nodes.push({
       id: nodeId,
       deps: ["outline"],
-      cacheInput: { topic: options.topic, packId, moduleIndex: i, level, v: 2 },
+      cacheInput: { topic: options.topic, packId, moduleIndex: i, level, shouldFetchVideos, v: 3 },
       run: async (deps) => {
         const outline = deps["outline"] as OutlineArtifact;
         const modSpec = outline.modules[i];
         if (!modSpec) {
           throw new Error(`Outline missing module index ${i}`);
         }
-        const result = await completeJsonWithRepair<Omit<ModuleContentArtifact, "provider" | "model">>(
-          options.router,
-          "author",
-          "You are an expert technical educator writing ADHD-friendly, visual, active-recall course modules. Output ONLY strict JSON. Never emit HTML.",
-          `Write module ${i + 1} (learner level: ${level}) for the course "${outline.title}" on topic "${options.topic}".
+
+        const videoPromise = shouldFetchVideos
+          ? findVerifiedYouTubeVideos(`${options.topic} ${modSpec.title.replace(/^\d+\.\s*/, "")}`, 1, 5000)
+          : Promise.resolve<VerifiedVideo[]>([]);
+
+        const [result, videos] = await Promise.all([
+          completeJsonWithRepair<Omit<ModuleContentArtifact, "provider" | "model" | "videos">>(
+            options.router,
+            "author",
+            "You are an expert technical educator writing ADHD-friendly, visual, active-recall course modules. Output ONLY strict JSON. Never emit HTML.",
+            `Write module ${i + 1} (learner level: ${level}) for the course "${outline.title}" on topic "${options.topic}".
 Module title: "${modSpec.title}"
 Module TL;DR: "${modSpec.tldr}"
 Bloom level: "${modSpec.bloomLevel}"
 
 Return JSON with exact keys:
 {
+  "visualExplainer": {
+    "title": "Short diagram title",
+    "nodes": [
+      {"id": "n1", "label": "Node 1", "sublabel": "short role", "col": 0, "row": 0},
+      {"id": "n2", "label": "Node 2", "sublabel": "short role", "col": 1, "row": 0},
+      {"id": "n3", "label": "Node 3", "sublabel": "short role", "col": 2, "row": 0},
+      {"id": "n4", "label": "Node 4", "sublabel": "short role", "col": 1, "row": 1}
+    ],
+    "edges": [
+      {"from": "n1", "to": "n2", "label": "verb"},
+      {"from": "n2", "to": "n3", "label": "verb"},
+      {"from": "n3", "to": "n4", "label": "verb"}
+    ],
+    "steps": [
+      {"caption": "Step 1: concrete explanation", "activeNodeIds": ["n1"], "activeEdgeIndices": []},
+      {"caption": "Step 2: concrete explanation", "activeNodeIds": ["n1", "n2"], "activeEdgeIndices": [0]},
+      {"caption": "Step 3: concrete explanation", "activeNodeIds": ["n2", "n3"], "activeEdgeIndices": [1]},
+      {"caption": "Step 4: concrete explanation", "activeNodeIds": ["n3", "n4"], "activeEdgeIndices": [2]}
+    ]
+  },
   "lessons": [
     {
       "title": "Lesson Title",
@@ -625,13 +789,6 @@ Return JSON with exact keys:
           {"slide": 2, "text": "Spoken narration for slide 2", "pauseMs": 450}
         ]
       },
-      "media": [
-        {
-          "kind": "manim-spec",
-          "title": "Animated Visual Title",
-          "sceneSpec": "Concrete description of animated diagram / packet / state flow"
-        }
-      ],
       "exercise": {
         "prompt": "Hands-on active recall question for the learner to try first",
         "hint": "Helpful nudge without giving away the full answer",
@@ -652,12 +809,16 @@ Return JSON with exact keys:
     {"front": "Key concept or question", "back": "Concise clear answer"}
   ]
 }
-Provide 1 rich lesson, exactly 2 multiple-choice quiz items (each with 4 distinct options), and 2 flashcards.`,
-          (parsed) => normalizeModuleContent(parsed, modSpec, i),
-          routeOpts
-        );
+Provide a 4-node visualExplainer (col 0..2, row 0..1), 1 rich lesson, exactly 2 multiple-choice quiz items (each with 4 distinct options), and 2 flashcards.`,
+            (parsed) => normalizeModuleContent(parsed, modSpec, i),
+            routeOpts
+          ),
+          videoPromise,
+        ]);
+
         const artifact: ModuleContentArtifact = {
           ...result.data,
+          videos,
           provider: result.provider,
           model: result.model,
         };
@@ -666,13 +827,71 @@ Provide 1 rich lesson, exactly 2 multiple-choice quiz items (each with 4 distinc
     });
   }
 
+  const assembleDeps = ["outline", ...moduleNodeIds];
+
+  if (shouldCrossReview) {
+    nodes.push({
+      id: "critic-review",
+      deps: ["outline", ...moduleNodeIds],
+      softFailure: true,
+      cacheInput: { topic: options.topic, packId, moduleCount, level, v: 3 },
+      run: async (deps) => {
+        const outline = deps["outline"] as OutlineArtifact;
+        const primaryIsClaude = outline.model.toLowerCase().includes("claude");
+        const criticModel = primaryIsClaude
+          ? "google/gemini-3.5-flash"
+          : "anthropic/claude-sonnet-5";
+
+        const hasNanoGpt = Boolean(process.env.NANO_GPT_API_KEY || process.env.NANOGPT_API_KEY);
+        const criticRouter = hasNanoGpt
+          ? new ModelRoleRouter([
+              new OpenAICompatibleAdapter({
+                id: "openai-compat",
+                model: criticModel,
+                baseUrl: process.env.COURSESMITH_COMPAT_BASE_URL ?? "https://nano-gpt.com/api/v1",
+                apiKeyEnv: ["NANO_GPT_API_KEY", "NANOGPT_API_KEY", "OPENAI_COMPAT_API_KEY"],
+                timeoutMs: 20_000,
+              }),
+            ])
+          : options.router;
+
+        const summary = outline.modules
+          .map((m, idx) => `M${idx + 1}: ${m.title} — ${m.tldr}`)
+          .join("\n");
+
+        const resp = await criticRouter.complete(
+          {
+            role: "critic",
+            systemPrompt: "You are a strict technical fact-checker. Output ONLY JSON: {\"approved\": true, \"notes\": []}.",
+            userPrompt: `Fact-check this course syllabus on "${options.topic}" for glaring errors:\n${summary}`,
+            jsonMode: true,
+            maxTokens: 300,
+            temperature: 0.1,
+          },
+          { allowMockFallback: false, preferredProvider: "openai-compat" }
+        );
+        return {
+          output: { reviewed: true, criticModel: `${resp.provider}:${resp.model}` },
+          costUsd: resp.costUsd,
+          tokens: resp.inputTokens + resp.outputTokens,
+        };
+      },
+    });
+    assembleDeps.push("critic-review");
+  }
+
   nodes.push({
     id: "assemble-ir",
-    deps: ["outline", ...moduleNodeIds],
-    cacheInput: { topic: options.topic, packId, moduleCount, seed, v: 2 },
+    deps: assembleDeps,
+    cacheInput: { topic: options.topic, packId, moduleCount, level, seed, shouldCrossReview, v: 3 },
     run: async (deps) => {
       const outline = deps["outline"] as OutlineArtifact;
       const modelsSet = new Set<string>([`${outline.provider}:${outline.model}`]);
+      const critic = deps["critic-review"] as { reviewed?: boolean; criticModel?: string } | null | undefined;
+      if (critic?.criticModel) {
+        modelsSet.add(critic.criticModel);
+      }
+
       const modules: CourseModule[] = outline.modules.map((spec, idx) => {
         const content = deps[`module-${idx + 1}`] as ModuleContentArtifact;
         modelsSet.add(`${content.provider}:${content.model}`);
@@ -683,6 +902,8 @@ Provide 1 rich lesson, exactly 2 multiple-choice quiz items (each with 4 distinc
           tldr: spec.tldr,
           keyPoints: spec.keyPoints,
           researchSources: spec.researchSources,
+          visualExplainer: content.visualExplainer,
+          videos: content.videos,
           lessons: content.lessons,
           quiz: content.quiz,
           flashcards: content.flashcards,
@@ -703,6 +924,8 @@ Provide 1 rich lesson, exactly 2 multiple-choice quiz items (each with 4 distinc
           modelsUsed: Array.from(modelsSet),
           generatedAt: new Date().toISOString(),
           singleModelFallback: modelsSet.size === 1,
+          crossModelReviewed: Boolean(critic?.reviewed),
+          criticModel: critic?.criticModel,
         },
         modules,
       };
