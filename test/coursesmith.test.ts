@@ -292,9 +292,58 @@ test("model dropdown in public/index.html lists every selectable Gemini/other mo
   const html = readFileSync(join(process.cwd(), "public/index.html"), "utf8");
   const select = html.slice(html.indexOf('<select id="model-select"'), html.indexOf("</select>", html.indexOf('<select id="model-select"')));
   assert.ok(select.includes('<optgroup label="Gemini">'));
+  assert.ok(select.includes('<optgroup label="Grok">'));
   assert.ok(select.includes('<optgroup label="Other Models">'));
   const ids = [...select.matchAll(/<option value="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(ids.sort(), [...SELECTABLE_MODEL_IDS].sort());
   assert.ok(SELECTABLE_MODELS.filter((m) => m.group === "gemini").length >= 8);
   assert.ok(SELECTABLE_MODEL_IDS.has(DEFAULT_SELECTABLE_MODEL));
+  for (const id of ["google/gemini-3.1-pro-preview", "google/gemini-pro-latest"]) {
+    assert.ok(SELECTABLE_MODELS.some((m) => m.id === id && m.group === "gemini"), id + " listed under Gemini");
+  }
+  const grok = SELECTABLE_MODELS.filter((m) => m.group === "grok");
+  assert.ok(grok.length >= 3, "Grok group has verified models");
+  assert.ok(grok.some((m) => m.id === "x-ai/grok-4.6"));
+  const grokGroup = select.slice(select.indexOf('<optgroup label="Grok">'), select.indexOf("</optgroup>", select.indexOf('<optgroup label="Grok">')));
+  for (const m of grok) assert.ok(grokGroup.includes('value="' + m.id + '"'), m.id + " in Grok optgroup");
+});
+
+test("step-by-step API flow (outline -> module -> finalize) builds a gated course in mock mode", async () => {
+  const { POST } = await import("../api/generate.js");
+  const call = async (payload: Record<string, unknown>) => {
+    const res = await POST(new Request("http://localhost/api/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }));
+    return { status: res.status, body: (await res.json()) as any };
+  };
+  const base = { topic: "How DNS Resolution Works", level: "intermediate", mock: true };
+  const outlined = await call({ ...base, step: "outline", modules: 2 });
+  assert.equal(outlined.status, 200);
+  assert.equal(outlined.body.outline.modules.length, 2);
+  assert.ok(outlined.body.usage);
+
+  const modules = [];
+  for (let i = 0; i < 2; i++) {
+    const m = await call({ ...base, step: "module", outline: outlined.body.outline, moduleIndex: i });
+    assert.equal(m.status, 200);
+    assert.ok(Array.isArray(m.body.module.lessons) && m.body.module.lessons.length >= 1);
+    modules.push(m.body.module);
+  }
+
+  const fin = await call({ ...base, step: "finalize", outline: outlined.body.outline, modules });
+  assert.equal(fin.status, 200);
+  assert.equal(fin.body.meta.gatesPassed, true);
+  assert.equal(fin.body.course.modules.length, 2);
+  assert.ok(typeof fin.body.html === "string" && fin.body.html.includes("<html"));
+
+  const bad = await call({ ...base, step: "nope" });
+  assert.equal(bad.status, 400);
+  const badIndex = await call({ ...base, step: "module", outline: outlined.body.outline, moduleIndex: 7 });
+  assert.equal(badIndex.status, 400);
+
+  const single = await call({ ...base, modules: 2 });
+  assert.equal(single.status, 200);
+  assert.equal(single.body.meta.gatesPassed, true);
 });

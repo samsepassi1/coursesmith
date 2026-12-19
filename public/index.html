@@ -280,11 +280,20 @@
                 <option value="google/gemini-3.8-flash">Gemini 3.8 Flash</option>
                 <option value="google/gemini-flash-latest">Gemini Flash (Latest)</option>
                 <option value="google/gemini-3-flash-preview">Gemini 3 Flash (Preview)</option>
+                <option value="google/gemini-3.1-pro-preview">Gemini 3.1 Pro (Preview)</option>
+                <option value="google/gemini-pro-latest">Gemini Pro (Latest)</option>
+              </optgroup>
+              <optgroup label="Grok">
+                <option value="x-ai/grok-4.7">Grok 4.7</option>
+                <option value="x-ai/grok-4.6">Grok 4.6</option>
+                <option value="x-ai/grok-4.5">Grok 4.5</option>
+                <option value="x-ai/grok-4.3">Grok 4.3</option>
+                <option value="x-ai/grok-4.20">Grok 4.20</option>
+                <option value="x-ai/grok-latest">Grok (Latest)</option>
               </optgroup>
               <optgroup label="Other Models">
                 <option value="anthropic/claude-sonnet-5">Claude Sonnet 5</option>
                 <option value="openai/gpt-5.5">GPT-5.5</option>
-                <option value="x-ai/grok-4.6">Grok 4.6</option>
               </optgroup>
             </select>
           </div>
@@ -908,40 +917,56 @@
         progFill.style.width = "15%";
 
         const t0 = Date.now();
-        const stages = [
-          { label: "Planning Bloom-tagged syllabus…", pct: "26%" },
-          { label: "Authoring explainers, lessons & verifying YouTube videos…", pct: "62%" },
-          { label: crossReviewToggle.checked ? "Running cross-model critic review…" : "Running deterministic validation gates…", pct: "84%" },
-          { label: "Compiling interactive course player…", pct: "95%" },
-        ];
-        const timer = setInterval(() => {
-          const sec = Math.floor((Date.now() - t0) / 1000);
-          const st = stages[Math.min(stages.length - 1, Math.floor(sec / 4))];
-          statusText.textContent = st.label + " (" + sec + "s)";
-          progFill.style.width = st.pct;
-        }, 400);
-        statusText.textContent = stages[0].label + " (0s)";
+        const secs = () => Math.floor((Date.now() - t0) / 1000);
+        let stageLabel = "Planning outline…";
+        const setStage = (label, pct) => {
+          stageLabel = label;
+          statusText.textContent = label + " (" + secs() + "s)";
+          progFill.style.width = pct + "%";
+        };
+        const timer = setInterval(() => { statusText.textContent = stageLabel + " (" + secs() + "s)"; }, 500);
+        setStage("Planning outline…", 8);
 
-        try {
+        const postStep = async (payload) => {
           const res = await fetch("/api/generate", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              topic,
-              modules: selectedModules,
-              level: selectedLevel,
-              model: modelSelect.value,
-              crossModelReview: crossReviewToggle.checked,
-            }),
+            body: JSON.stringify(payload),
           });
-          const data = await res.json();
-          if (!res.ok) throw new Error(data.error || "Generation failed (HTTP " + res.status + ")");
+          let data = null;
+          try { data = await res.json(); } catch { data = null; }
+          if (!res.ok || !data) {
+            const msg = data && data.error ? data.error : "Generation failed (HTTP " + res.status + ")";
+            throw new Error(msg);
+          }
+          return data;
+        };
+
+        try {
+          const model = modelSelect.value;
+          const base = { topic, level: selectedLevel, model };
+          const outlined = await postStep({ ...base, step: "outline", modules: selectedModules });
+          const outline = outlined.outline;
+          const total = outline.modules.length;
+          let cost = Number(outlined.usage && outlined.usage.costUsd) || 0;
+
+          const built = new Array(total);
+          for (let i = 0; i < total; i++) {
+            setStage("Building module " + (i + 1) + " of " + total + "…", 15 + Math.round((i / total) * 65));
+            const r = await postStep({ ...base, step: "module", outline, moduleIndex: i });
+            built[i] = r.module;
+            cost += Number(r.usage && r.usage.costUsd) || 0;
+          }
+
+          setStage(crossReviewToggle.checked ? "Running cross-model review & quality gates…" : "Running quality gates…", 88);
+          const data = await postStep({ ...base, step: "finalize", outline, modules: built, crossModelReview: crossReviewToggle.checked });
+          cost += Number(data.meta && data.meta.costUsd) || 0;
           const entry = { id: "gen-" + Date.now(), isSample: false, createdAt: new Date().toISOString(), course: data.course, html: data.html, meta: data.meta };
           library.unshift(entry);
           saveLibrary();
           renderLibrary();
           progFill.style.width = "100%";
-          statusText.textContent = "Ready! Built " + data.meta.moduleCount + " modules (" + (data.meta.videoCount || 0) + " videos) in " + (data.meta.durationMs / 1000).toFixed(1) + "s ($" + Number(data.meta.costUsd).toFixed(4) + ").";
+          statusText.textContent = "Ready! Built " + data.meta.moduleCount + " modules (" + (data.meta.videoCount || 0) + " videos) in " + secs() + "s ($" + cost.toFixed(4) + ").";
           openPlayer(entry);
         } catch (err) {
           statusBox.classList.add("error");
