@@ -4,88 +4,205 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Coursesmith — Turn Any Topic Into an Interactive Course</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%234338ca'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath d='M9 22.5v-13A2.5 2.5 0 0 1 11.5 7H23v18H11.5a2.5 2.5 0 0 1 0-5H23' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
   <style>
     :root, [data-theme="light"] {
-      --bg: #f8fafc; --surface: #ffffff; --surface-subtle: #f1f5f9;
-      --fg: #0f172a; --muted: #475569; --accent: #2563eb; --accent-hover: #1d4ed8; --accent-soft: #eff6ff;
-      --border: #e2e8f0; --shadow: 0 1px 2px rgba(15,23,42,0.04), 0 10px 28px -18px rgba(15,23,42,0.14);
-      --ok-bg: #ecfdf5; --ok-border: #10b981; --ok-fg: #065f46;
-      --err-bg: #fef2f2; --err-border: #ef4444; --err-fg: #991b1b;
+      --bg: #f7f8fb; --surface: #ffffff; --surface-subtle: #eef0f6; --surface-glass: rgba(255,255,255,0.84);
+      --fg: #0d1117; --muted: #525b6e; --accent: #4f46e5; --accent-hover: #4338ca; --accent-soft: rgba(79,70,229,0.09); --accent-ring: rgba(79,70,229,0.22);
+      --border: #e3e6ee; --border-strong: #d1d6e3; --shadow: 0 1px 2px rgba(13,17,23,0.04), 0 14px 36px -20px rgba(13,17,23,0.14);
+      --inner-highlight: inset 0 1px 0 rgba(255,255,255,0.75);
+      --ok-bg: rgba(16,185,129,0.10); --ok-border: rgba(16,185,129,0.42); --ok-fg: #047857;
+      --err-bg: rgba(239,68,68,0.07); --err-border: rgba(239,68,68,0.34); --err-fg: #b91c1c;
     }
     [data-theme="soft"] {
-      --bg: #f6f2ea; --surface: #fffdf9; --surface-subtle: #efe8dc;
-      --fg: #1f1d1a; --muted: #5c5549; --accent: #2563eb; --accent-hover: #1d4ed8; --accent-soft: #eef3ff;
-      --border: #e4dccb; --shadow: 0 1px 2px rgba(31,29,26,0.04), 0 10px 28px -18px rgba(31,29,26,0.12);
+      --bg: #f5f0e6; --surface: #fdfbf7; --surface-subtle: #ece5d7; --surface-glass: rgba(253,251,247,0.86);
+      --fg: #1d1a16; --muted: #635b4e; --accent: #3b5bdb; --accent-hover: #2f4bc4; --accent-soft: rgba(59,91,219,0.09); --accent-ring: rgba(59,91,219,0.22);
+      --border: #e2d9c8; --border-strong: #d2c6b0; --shadow: 0 1px 2px rgba(29,26,22,0.04), 0 14px 36px -20px rgba(29,26,22,0.12);
+      --inner-highlight: inset 0 1px 0 rgba(255,255,255,0.65);
+      --ok-bg: rgba(16,185,129,0.11); --ok-border: rgba(16,185,129,0.40); --ok-fg: #065f46;
+      --err-bg: rgba(220,38,38,0.07); --err-border: rgba(220,38,38,0.32); --err-fg: #991b1b;
     }
     [data-theme="dark"] {
-      --bg: #0b1120; --surface: #111827; --surface-subtle: #1e293b;
-      --fg: #f8fafc; --muted: #94a3b8; --accent: #60a5fa; --accent-hover: #3b82f6; --accent-soft: rgba(59,130,246,0.14);
-      --border: #1f2937; --shadow: 0 1px 2px rgba(0,0,0,0.4);
-      --ok-bg: rgba(16,185,129,0.15); --ok-border: #10b981; --ok-fg: #6ee7b7;
-      --err-bg: rgba(239,68,68,0.15); --err-border: #ef4444; --err-fg: #fca5a5;
+      --bg: #090a0f; --surface: #11131a; --surface-subtle: #181b25; --surface-glass: rgba(17,19,26,0.80);
+      --fg: #f4f5f8; --muted: #98a0b3; --accent: #818cf8; --accent-hover: #6366f1; --accent-soft: rgba(129,140,248,0.14); --accent-ring: rgba(129,140,248,0.28);
+      --border: rgba(255,255,255,0.09); --border-strong: rgba(255,255,255,0.16); --shadow: 0 1px 2px rgba(0,0,0,0.5), 0 22px 48px -26px rgba(0,0,0,0.82);
+      --inner-highlight: inset 0 1px 0 rgba(255,255,255,0.06);
+      --ok-bg: rgba(16,185,129,0.14); --ok-border: rgba(16,185,129,0.42); --ok-fg: #6ee7b7;
+      --err-bg: rgba(239,68,68,0.12); --err-border: rgba(239,68,68,0.38); --err-fg: #fca5a5;
     }
     * { box-sizing: border-box; }
     html, body { max-width: 100%; overflow-x: hidden; margin: 0; padding: 0; }
     body {
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
       background: var(--bg); color: var(--fg); line-height: 1.6; min-height: 100dvh; overflow-wrap: anywhere; -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    [data-theme="dark"] body {
+      background-image: radial-gradient(820px 380px at 50% -110px, rgba(99,102,241,0.16), transparent 65%);
+      background-repeat: no-repeat;
     }
 
-    .topbar { position: sticky; top: 0; z-index: 30; background: var(--surface); border-bottom: 1px solid var(--border); padding: 0.65rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
-    .brand { display: inline-flex; align-items: center; gap: 0.55rem; font-weight: 800; font-size: 1rem; letter-spacing: -0.02em; color: var(--fg); }
-    .brand-mark { width: 26px; height: 26px; border-radius: 7px; background: var(--accent); color: #fff; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 26px; }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--surface-glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border); padding: 0.7rem 1.25rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 0.55rem; font-weight: 800; font-size: 1rem; letter-spacing: -0.025em; color: var(--fg); }
+    .brand-mark {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
+      color: #fff; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 28px;
+      box-shadow: 0 2px 8px rgba(79,70,229,0.32), inset 0 1px 0 rgba(255,255,255,0.28);
+    }
     .top-right { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
-    .status-pill { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.76rem; font-weight: 600; padding: 0.25rem 0.65rem; border-radius: 999px; background: var(--surface-subtle); color: var(--muted); border: 1px solid var(--border); white-space: nowrap; }
-    .status-pill.ok { background: var(--ok-bg); color: var(--ok-fg); border-color: rgba(16,185,129,0.3); }
-    .dot { width: 7px; height: 7px; border-radius: 999px; background: currentColor; }
-    .theme-seg { display: inline-flex; background: var(--surface-subtle); padding: 2px; border-radius: 0.6rem; border: 1px solid var(--border); }
-    .theme-seg button { border: 0; background: transparent; color: var(--muted); padding: 0.25rem 0.55rem; font-size: 0.76rem; font-weight: 600; border-radius: 0.45rem; cursor: pointer; min-height: 30px; font-family: inherit; }
-    .theme-seg button.active { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+    .status-pill { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; font-weight: 600; padding: 0.26rem 0.68rem; border-radius: 999px; background: var(--surface-subtle); color: var(--muted); border: 1px solid var(--border); white-space: nowrap; }
+    .status-pill.ok { background: var(--ok-bg); color: var(--ok-fg); border-color: var(--ok-border); }
+    .dot { width: 6px; height: 6px; border-radius: 999px; background: currentColor; box-shadow: 0 0 0 3px rgba(16,185,129,0.16); }
+    .theme-seg { display: inline-flex; background: var(--surface-subtle); padding: 3px; border-radius: 0.65rem; border: 1px solid var(--border); gap: 2px; }
+    .theme-seg button { border: 0; background: transparent; color: var(--muted); padding: 0.24rem 0.6rem; font-size: 0.75rem; font-weight: 600; border-radius: 0.48rem; cursor: pointer; min-height: 28px; font-family: inherit; transition: background 0.15s, color 0.15s, box-shadow 0.15s; }
+    .theme-seg button.active { background: var(--surface); color: var(--fg); box-shadow: 0 1px 3px rgba(0,0,0,0.14); }
 
-    .home-wrap { max-width: 920px; margin: 0 auto; padding: 2rem 1.25rem 4rem; display: grid; gap: 1.75rem; }
-    .hero-card { background: var(--surface); border: 1px solid var(--border); border-radius: 1.15rem; padding: 2rem; box-shadow: var(--shadow); }
-    .eyebrow { display: inline-flex; align-items: center; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); padding: 0.24rem 0.65rem; border-radius: 999px; margin-bottom: 0.75rem; }
-    h1 { font-size: 1.95rem; line-height: 1.18; letter-spacing: -0.03em; margin: 0 0 0.5rem; }
-    .subtitle { color: var(--muted); font-size: 1rem; margin: 0 0 1.4rem; max-width: 62ch; }
-    .field-label { display: block; font-weight: 600; font-size: 0.84rem; color: var(--muted); margin-bottom: 0.4rem; }
-    .topic-input { width: 100%; min-height: 52px; padding: 0.75rem 1rem; border: 1.5px solid var(--border); border-radius: 0.8rem; font-size: 1.04rem; font-family: inherit; background: var(--surface); color: var(--fg); }
-    .topic-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-    .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.65rem; }
-    .chip { border: 1px solid var(--border); background: var(--surface-subtle); color: var(--fg); padding: 0.34rem 0.75rem; border-radius: 999px; font-size: 0.82rem; font-weight: 500; cursor: pointer; font-family: inherit; }
-    .chip:hover { border-color: var(--accent); color: var(--accent); }
-    .options-grid { display: grid; grid-template-columns: 1fr 1.2fr 1.1fr; gap: 0.85rem; margin-top: 1.2rem; }
-    .seg-group { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 0.7rem; padding: 3px; gap: 3px; }
-    .seg-btn { border: 0; background: transparent; color: var(--muted); font-family: inherit; font-size: 0.84rem; font-weight: 600; padding: 0.48rem 0.4rem; border-radius: 0.52rem; cursor: pointer; min-height: 38px; }
-    .seg-btn.active { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgba(15,23,42,0.08); }
-    .select-input { width: 100%; min-height: 44px; padding: 0.55rem 0.75rem; border: 1px solid var(--border); border-radius: 0.7rem; font-size: 0.88rem; font-family: inherit; background: var(--surface); color: var(--fg); }
+    .home-wrap { max-width: 900px; margin: 0 auto; padding: 2rem 1.15rem 4rem; display: grid; gap: 1.85rem; }
+    .hero-card {
+      position: relative; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 1.3rem; padding: 2.1rem; box-shadow: var(--shadow), var(--inner-highlight);
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent-ring);
+      padding: 0.24rem 0.68rem; border-radius: 999px; margin-bottom: 0.85rem;
+    }
+    h1 {
+      font-family: "Instrument Serif", Georgia, "Times New Roman", serif;
+      font-size: 2.55rem; font-weight: 400; line-height: 1.08; letter-spacing: -0.015em; margin: 0 0 0.55rem;
+    }
+    .subtitle { color: var(--muted); font-size: 0.96rem; margin: 0 0 1.5rem; max-width: 60ch; line-height: 1.58; }
+    .field-label { display: block; font-weight: 600; font-size: 0.8rem; letter-spacing: 0.01em; color: var(--muted); margin-bottom: 0.42rem; }
+    .topic-input {
+      width: 100%; min-height: 52px; padding: 0.78rem 1rem;
+      border: 1.5px solid var(--border); border-radius: 0.85rem; font-size: 1rem; font-family: inherit;
+      background: var(--surface-subtle); color: var(--fg); transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+    .topic-input:focus { outline: none; background: var(--surface); border-color: var(--accent); box-shadow: 0 0 0 3.5px var(--accent-ring); }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.7rem; }
+    .chip {
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      border-radius: 999px; padding: 0.34rem 0.78rem; font-size: 0.79rem; font-weight: 600; font-family: inherit;
+      cursor: pointer; transition: border-color 0.15s, color 0.15s, background 0.15s, transform 0.12s;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); transform: translateY(-1px); }
 
-    .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 1rem; padding: 0.7rem 0.9rem; border-radius: 0.75rem; background: var(--surface-subtle); border: 1px solid var(--border); cursor: pointer; }
-    .toggle-row input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; flex: 0 0 18px; }
+    .options-grid { display: grid; grid-template-columns: 0.9fr 1.1fr 1.35fr; gap: 0.85rem; margin-top: 1.25rem; }
+    .seg-group { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 0.78rem; padding: 3px; gap: 3px; }
+    .seg-btn { border: 0; background: transparent; color: var(--muted); font-family: inherit; font-size: 0.84rem; font-weight: 600; padding: 0.48rem 0.4rem; border-radius: 0.56rem; cursor: pointer; min-height: 38px; transition: background 0.15s, color 0.15s, box-shadow 0.15s; }
+    .seg-btn.active { background: var(--surface); color: var(--fg); box-shadow: 0 1px 3px rgba(0,0,0,0.16), var(--inner-highlight); }
 
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 42px; padding: 0.55rem 1rem; border-radius: 0.7rem; border: 1px solid var(--border); background: var(--surface); color: var(--fg); font-family: inherit; font-weight: 600; font-size: 0.9rem; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+    .select-wrap { position: relative; }
+    .select-input {
+      width: 100%; min-height: 44px; padding: 0.55rem 2.2rem 0.55rem 0.85rem;
+      border: 1px solid var(--border); border-radius: 0.78rem; font-size: 0.88rem; font-weight: 600; font-family: inherit;
+      background: var(--surface-subtle); color: var(--fg); appearance: none; -webkit-appearance: none; cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+    .select-input:focus { outline: none; background: var(--surface); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
+    .select-chev { position: absolute; right: 0.78rem; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--muted); display: inline-flex; }
+
+    /* Sleek iOS-style toggle switch */
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.9rem;
+      margin-top: 1.05rem; padding: 0.82rem 1rem; border-radius: 0.88rem;
+      background: var(--surface-subtle); border: 1px solid var(--border); cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .toggle-row:hover { border-color: var(--border-strong); }
+    .switch-ctrl { position: relative; display: inline-flex; align-items: center; flex: 0 0 44px; width: 44px; height: 26px; }
+    .switch-ctrl input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 2; }
+    .switch-track {
+      width: 44px; height: 26px; border-radius: 999px; background: var(--border-strong);
+      transition: background 0.18s ease; position: relative; display: block;
+    }
+    .switch-track::after {
+      content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px;
+      border-radius: 999px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.28);
+      transition: transform 0.18s cubic-bezier(.4,0,.2,1);
+    }
+    .switch-ctrl input:checked + .switch-track { background: var(--accent); }
+    [data-theme="dark"] .switch-ctrl input:checked + .switch-track { background: #6366f1; }
+    .switch-ctrl input:checked + .switch-track::after { transform: translateX(18px); }
+    .switch-ctrl input:focus-visible + .switch-track { box-shadow: 0 0 0 3px var(--accent-ring); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.42rem;
+      min-height: 42px; padding: 0.55rem 1rem; border-radius: 0.75rem;
+      border: 1px solid var(--border); background: var(--surface); color: var(--fg);
+      font-family: inherit; font-weight: 600; font-size: 0.88rem; cursor: pointer;
+      white-space: nowrap; flex-shrink: 0; transition: border-color 0.15s, color 0.15s, background 0.15s, transform 0.12s, box-shadow 0.15s;
+    }
     .btn:hover { border-color: var(--accent); color: var(--accent); }
-    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #fff; }
-    .btn.primary:disabled { opacity: 0.65; cursor: wait; }
-    .btn.cta { width: 100%; min-height: 50px; font-size: 1rem; margin-top: 1.15rem; border-radius: 0.8rem; }
-    .btn.sm { min-height: 36px; padding: 0.38rem 0.75rem; font-size: 0.84rem; }
-    .btn.ghost { border-color: transparent; background: var(--surface-subtle); color: var(--muted); }
-    .btn.danger { color: var(--err-fg); }
+    .btn.primary {
+      background: linear-gradient(180deg, var(--accent) 0%, var(--accent-hover) 100%);
+      border-color: transparent; color: #fff;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.18), 0 8px 20px -10px rgba(79,70,229,0.55), inset 0 1px 0 rgba(255,255,255,0.22);
+    }
+    [data-theme="dark"] .btn.primary {
+      background: linear-gradient(180deg, #6366f1 0%, #4f46e5 100%);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.45), 0 10px 26px -10px rgba(99,102,241,0.58), inset 0 1px 0 rgba(255,255,255,0.22);
+    }
+    .btn.primary:hover { filter: brightness(1.06); color: #fff; transform: translateY(-1px); }
+    .btn.primary:active { transform: translateY(0); }
+    .btn.primary:disabled { opacity: 0.72; cursor: wait; transform: none; }
+    .btn.cta { width: 100%; min-height: 52px; font-size: 0.98rem; font-weight: 700; letter-spacing: -0.01em; margin-top: 1.2rem; border-radius: 0.88rem; position: relative; overflow: hidden; }
+    .btn.cta.loading::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.22), transparent);
+      animation: csShimmer 1.4s infinite;
+    }
+    @keyframes csShimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+    .btn.sm { min-height: 36px; padding: 0.38rem 0.78rem; font-size: 0.83rem; }
+    .btn.ghost { border-color: var(--border); background: var(--surface-subtle); color: var(--fg); }
+    .btn.ghost:hover { border-color: var(--border-strong); color: var(--accent); }
+    .btn.icon-del { border-color: transparent; background: transparent; color: var(--muted); padding: 0.38rem 0.55rem; margin-left: auto; }
+    .btn.icon-del:hover { color: var(--err-fg); background: var(--err-bg); border-color: var(--err-border); }
 
-    .gen-progress { margin-top: 1rem; padding: 0.9rem 1rem; border-radius: 0.75rem; background: var(--accent-soft); border: 1px solid rgba(37,99,235,0.22); }
+    .gen-progress {
+      margin-top: 1.05rem; padding: 0.95rem 1.05rem; border-radius: 0.9rem;
+      background: var(--accent-soft); border: 1px solid var(--accent-ring);
+    }
     .gen-progress.error { background: var(--err-bg); border-color: var(--err-border); color: var(--err-fg); }
-    .prog-bar { height: 6px; border-radius: 999px; background: rgba(37,99,235,0.16); overflow: hidden; margin-top: 0.55rem; }
-    .prog-bar-fill { height: 100%; width: 25%; background: var(--accent); border-radius: 999px; transition: width 0.4s ease; }
+    .step-pills { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.55rem; }
+    .step-pill {
+      display: inline-flex; align-items: center; gap: 0.3rem;
+      font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 999px;
+      background: var(--surface); color: var(--muted); border: 1px solid var(--border);
+    }
+    .step-pill.active { background: var(--accent); color: #fff; border-color: transparent; }
+    [data-theme="dark"] .step-pill.active { background: #6366f1; }
+    .step-pill.done { background: var(--ok-bg); color: var(--ok-fg); border-color: var(--ok-border); }
+    .step-pill.failed { background: var(--err-bg); color: var(--err-fg); border-color: var(--err-border); }
+    .status-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; font-size: 0.88rem; font-weight: 500; }
+    .prog-bar { height: 6px; border-radius: 999px; background: rgba(99,102,241,0.18); overflow: hidden; margin-top: 0.6rem; }
+    .prog-bar-fill { height: 100%; width: 10%; background: linear-gradient(90deg, var(--accent), #818cf8); border-radius: 999px; transition: width 0.35s ease; }
 
-    .section-header { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.85rem; }
-    .section-header h2 { font-size: 1.15rem; letter-spacing: -0.02em; margin: 0; }
+    .section-header { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.9rem; }
+    .section-header h2 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; margin: 0; }
     .library-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-    .course-card { background: var(--surface); border: 1px solid var(--border); border-radius: 1rem; padding: 1.25rem; box-shadow: var(--shadow); display: flex; flex-direction: column; justify-content: space-between; gap: 0.85rem; }
+    .course-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 1.08rem;
+      padding: 1.3rem; box-shadow: var(--shadow), var(--inner-highlight);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 0.95rem;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .course-card:hover { transform: translateY(-2px); border-color: var(--border-strong); }
     .course-card-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
-    .tag { display: inline-flex; align-items: center; font-size: 0.73rem; font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 999px; background: var(--surface-subtle); color: var(--fg); }
-    .tag.accent { background: var(--accent-soft); color: var(--accent); }
+    .tag { display: inline-flex; align-items: center; font-size: 0.72rem; font-weight: 700; padding: 0.22rem 0.58rem; border-radius: 999px; background: var(--surface-subtle); color: var(--fg); border: 1px solid var(--border); }
+    .tag.accent { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-ring); }
     .tag.subtle { color: var(--muted); }
-    .course-title { font-weight: 700; font-size: 1.04rem; line-height: 1.3; margin: 0.35rem 0 0.25rem; }
+    .course-title { font-weight: 700; font-size: 1.04rem; line-height: 1.32; letter-spacing: -0.015em; margin: 0.45rem 0 0.28rem; }
     .course-sub { color: var(--muted); font-size: 0.88rem; margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .course-meta { font-size: 0.8rem; color: var(--muted); margin-top: 0.5rem; }
     .card-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
@@ -94,7 +211,7 @@
     #player-view { display: none; min-height: 100dvh; }
     #player-view.open { display: block; }
     body.in-player #home-view, body.in-player #home-topbar { display: none; }
-    .player-topbar { position: sticky; top: 0; z-index: 40; background: var(--surface); border-bottom: 1px solid var(--border); padding: 0.65rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+    .player-topbar { position: sticky; top: 0; z-index: 40; background: var(--surface-glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); padding: 0.65rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
     .player-left { display: flex; align-items: center; gap: 0.5rem; min-width: 0; flex: 1; }
     .player-title { font-weight: 700; font-size: 0.94rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .player-controls { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
@@ -269,6 +386,7 @@
           </div>
           <div>
             <label class="field-label" for="model-select">Model</label>
+            <div class="select-wrap">
             <select id="model-select" class="select-input">
               <optgroup label="Gemini">
                 <option value="gemini-3.5-flash-lite" selected>Gemini 3.5 Flash Lite (Fast, default)</option>
@@ -296,22 +414,31 @@
                 <option value="openai/gpt-5.5">GPT-5.5</option>
               </optgroup>
             </select>
+            <span class="select-chev" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+            </div>
           </div>
         </div>
 
         <label class="toggle-row" for="cross-review-toggle">
           <div>
             <div style="font-weight:600;font-size:0.88rem">Cross-Model Review</div>
-            <div class="muted" style="font-size:0.8rem">Run a second model family (Claude/Gemini) to fact-check before rendering (+4s)</div>
+            <div class="muted" style="font-size:0.8rem">Fact-check with a second model family (Claude/Gemini) before rendering (+2s)</div>
           </div>
-          <input type="checkbox" id="cross-review-toggle" />
+          <span class="switch-ctrl">
+            <input type="checkbox" id="cross-review-toggle" />
+            <span class="switch-track" aria-hidden="true"></span>
+          </span>
         </label>
 
         <button type="submit" id="btn-generate" class="btn primary cta">Generate course</button>
       </form>
 
       <div id="status-box" class="gen-progress" hidden>
-        <div id="status-text">Planning syllabus…</div>
+        <div class="step-pills" id="step-pills"></div>
+        <div class="status-row">
+          <div id="status-text">Planning outline…</div>
+          <button type="button" id="btn-retry-step" class="btn sm primary" hidden>Retry from this step</button>
+        </div>
         <div class="prog-bar" id="prog-bar"><div class="prog-bar-fill" id="prog-fill"></div></div>
       </div>
     </section>
@@ -888,8 +1015,10 @@
           if (!entry.isSample) {
             const delBtn = document.createElement("button");
             delBtn.type = "button";
-            delBtn.className = "btn ghost sm danger";
-            delBtn.textContent = "Delete";
+            delBtn.className = "btn sm icon-del";
+            delBtn.title = "Delete course";
+            delBtn.setAttribute("aria-label", "Delete course");
+            delBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>';
             delBtn.addEventListener("click", () => { library = library.filter((x) => x !== entry); saveLibrary(); renderLibrary(); });
             actions.append(delBtn);
           }
@@ -906,76 +1035,173 @@
 
       renderLibrary();
 
-      document.getElementById("gen-form").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const topic = topicInput.value.trim();
+      const stepPillsEl = document.getElementById("step-pills");
+      const retryBtn = document.getElementById("btn-retry-step");
+      let pendingRun = null;
+
+      function renderStepper(totalMods, currentIdx, failedIdx) {
+        const labels = ["Outline"];
+        for (let i = 0; i < totalMods; i++) labels.push("Module " + (i + 1));
+        labels.push("Polish");
+        stepPillsEl.innerHTML = labels.map((lbl, idx) => {
+          let cls = "step-pill";
+          if (failedIdx === idx) cls += " failed";
+          else if (idx < currentIdx) cls += " done";
+          else if (idx === currentIdx) cls += " active";
+          const prefix = idx < currentIdx ? "✓ " : (failedIdx === idx ? "! " : "");
+          return '<span class="' + cls + '">' + prefix + esc(lbl) + "</span>";
+        }).join("");
+      }
+
+      async function runGeneration(resumeState) {
+        const topic = resumeState ? resumeState.topic : topicInput.value.trim();
         if (topic.length < 2) return;
+        const run = resumeState || {
+          topic,
+          level: selectedLevel,
+          model: modelSelect.value,
+          modulesCount: selectedModules,
+          crossModelReview: crossReviewToggle.checked,
+          outline: null,
+          built: [],
+          cost: 0,
+        };
+        pendingRun = run;
+
         genBtn.disabled = true;
+        genBtn.classList.add("loading");
+        retryBtn.hidden = true;
         statusBox.hidden = false;
         statusBox.classList.remove("error");
         progBar.hidden = false;
-        progFill.style.width = "15%";
 
         const t0 = Date.now();
         const secs = () => Math.floor((Date.now() - t0) / 1000);
         let stageLabel = "Planning outline…";
-        const setStage = (label, pct) => {
+        let activeStepIdx = 0;
+        const setStage = (label, pct, stepIdx) => {
           stageLabel = label;
+          if (typeof stepIdx === "number") activeStepIdx = stepIdx;
+          const totalMods = run.outline ? run.outline.modules.length : run.modulesCount;
+          renderStepper(totalMods, activeStepIdx, -1);
           statusText.textContent = label + " (" + secs() + "s)";
           progFill.style.width = pct + "%";
         };
-        const timer = setInterval(() => { statusText.textContent = stageLabel + " (" + secs() + "s)"; }, 500);
-        setStage("Planning outline…", 8);
+        const timer = setInterval(() => {
+          statusText.textContent = stageLabel + " (" + secs() + "s)";
+        }, 500);
 
-        const postStep = async (payload) => {
-          const res = await fetch("/api/generate", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
-          });
-          let data = null;
-          try { data = await res.json(); } catch { data = null; }
-          if (!res.ok || !data) {
-            const msg = data && data.error ? data.error : "Generation failed (HTTP " + res.status + ")";
-            throw new Error(msg);
+        const isRetryableError = (err, status) => {
+          if (status === 429 || status === 500 || status === 502 || status === 503 || status === 504) return true;
+          const m = String(err && err.message ? err.message : err).toLowerCase();
+          return m.includes("load failed") || m.includes("failed to fetch") || m.includes("networkerror") || m.includes("network connection") || m.includes("abort");
+        };
+
+        const postStep = async (payload, friendlyLabel) => {
+          const maxAttempts = 3;
+          let lastErr = null;
+          for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+            let status = 0;
+            try {
+              const res = await fetch("/api/generate", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload),
+              });
+              status = res.status;
+              const rawText = await res.text();
+              let data = null;
+              try { data = JSON.parse(rawText); } catch { data = null; }
+              if (res.ok && data) return data;
+              const serverMsg = data && data.error
+                ? data.error
+                : (status === 504 ? "Step timed out on the server" : "Generation failed (HTTP " + status + ")");
+              throw new Error(serverMsg);
+            } catch (err) {
+              lastErr = err;
+              if (attempt < maxAttempts && isRetryableError(err, status)) {
+                stageLabel = "Connection hiccup — retrying " + friendlyLabel + " (attempt " + (attempt + 1) + "/" + maxAttempts + ")…";
+                statusText.textContent = stageLabel + " (" + secs() + "s)";
+                await new Promise((r) => setTimeout(r, attempt === 1 ? 1200 : 2500));
+                continue;
+              }
+              break;
+            }
           }
-          return data;
+          const raw = lastErr instanceof Error ? lastErr.message : String(lastErr);
+          if (/load failed|failed to fetch|networkerror/i.test(raw)) {
+            throw new Error("Network connection interrupted during " + friendlyLabel + ". Tap Retry to continue right where it left off.");
+          }
+          throw new Error(raw);
         };
 
         try {
-          const model = modelSelect.value;
-          const base = { topic, level: selectedLevel, model };
-          const outlined = await postStep({ ...base, step: "outline", modules: selectedModules });
-          const outline = outlined.outline;
-          const total = outline.modules.length;
-          let cost = Number(outlined.usage && outlined.usage.costUsd) || 0;
+          const base = { topic: run.topic, level: run.level, model: run.model };
 
-          const built = new Array(total);
-          for (let i = 0; i < total; i++) {
-            setStage("Building module " + (i + 1) + " of " + total + "…", 15 + Math.round((i / total) * 65));
-            const r = await postStep({ ...base, step: "module", outline, moduleIndex: i });
-            built[i] = r.module;
-            cost += Number(r.usage && r.usage.costUsd) || 0;
+          if (!run.outline) {
+            setStage("Planning outline…", 10, 0);
+            const outlined = await postStep({ ...base, step: "outline", modules: run.modulesCount }, "outline");
+            run.outline = outlined.outline;
+            run.cost += Number(outlined.usage && outlined.usage.costUsd) || 0;
           }
 
-          setStage(crossReviewToggle.checked ? "Running cross-model review & quality gates…" : "Running quality gates…", 88);
-          const data = await postStep({ ...base, step: "finalize", outline, modules: built, crossModelReview: crossReviewToggle.checked });
-          cost += Number(data.meta && data.meta.costUsd) || 0;
-          const entry = { id: "gen-" + Date.now(), isSample: false, createdAt: new Date().toISOString(), course: data.course, html: data.html, meta: data.meta };
+          const total = run.outline.modules.length;
+          for (let i = 0; i < total; i++) {
+            if (run.built[i]) continue;
+            setStage("Building module " + (i + 1) + " of " + total + "…", 18 + Math.round((i / total) * 62), i + 1);
+            const r = await postStep({ ...base, step: "module", outline: run.outline, moduleIndex: i }, "module " + (i + 1));
+            run.built[i] = r.module;
+            run.cost += Number(r.usage && r.usage.costUsd) || 0;
+          }
+
+          setStage(
+            run.crossModelReview ? "Running cross-model review & quality gates…" : "Running quality gates…",
+            88,
+            total + 1
+          );
+          const data = await postStep(
+            { ...base, step: "finalize", outline: run.outline, modules: run.built, crossModelReview: run.crossModelReview },
+            "final polish"
+          );
+          run.cost += Number(data.meta && data.meta.costUsd) || 0;
+
+          pendingRun = null;
+          renderStepper(total, total + 2, -1);
+          const entry = {
+            id: "gen-" + Date.now(),
+            isSample: false,
+            createdAt: new Date().toISOString(),
+            course: data.course,
+            html: data.html,
+            meta: data.meta,
+          };
           library.unshift(entry);
           saveLibrary();
           renderLibrary();
           progFill.style.width = "100%";
-          statusText.textContent = "Ready! Built " + data.meta.moduleCount + " modules (" + (data.meta.videoCount || 0) + " videos) in " + secs() + "s ($" + cost.toFixed(4) + ").";
+          statusText.textContent = "Ready! Built " + data.meta.moduleCount + " modules (" + (data.meta.videoCount || 0) + " videos) in " + secs() + "s ($" + run.cost.toFixed(4) + ").";
           openPlayer(entry);
         } catch (err) {
+          const totalMods = run.outline ? run.outline.modules.length : run.modulesCount;
+          renderStepper(totalMods, activeStepIdx, activeStepIdx);
           statusBox.classList.add("error");
           progBar.hidden = true;
-          statusText.textContent = "Error: " + (err instanceof Error ? err.message : String(err));
+          retryBtn.hidden = false;
+          statusText.textContent = (err instanceof Error ? err.message : String(err));
         } finally {
           clearInterval(timer);
           genBtn.disabled = false;
+          genBtn.classList.remove("loading");
         }
+      }
+
+      retryBtn.addEventListener("click", () => {
+        if (pendingRun) runGeneration(pendingRun);
+      });
+
+      document.getElementById("gen-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        runGeneration(null);
       });
     })();
   </script>

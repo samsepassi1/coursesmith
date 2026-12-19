@@ -1149,7 +1149,7 @@ export async function finalizeCourseStep(options: {
             model: criticModel,
             baseUrl: process.env.COURSESMITH_COMPAT_BASE_URL ?? "https://nano-gpt.com/api/v1",
             apiKeyEnv: ["NANO_GPT_API_KEY", "NANOGPT_API_KEY", "OPENAI_COMPAT_API_KEY"],
-            timeoutMs: 20_000,
+            timeoutMs: 12_000,
           }),
         ]);
         const summary = outline.modules.map((m, idx) => "M" + (idx + 1) + ": " + m.title + " — " + m.tldr).join("\n");

@@ -97,7 +97,7 @@ export class OpenAICompatibleAdapter implements ProviderAdapter {
     this.apiKeyEnvs = Array.isArray(config.apiKeyEnv) ? config.apiKeyEnv : [config.apiKeyEnv];
     this.usdPer1kInput = config.usdPer1kInput ?? 0.0005;
     this.usdPer1kOutput = config.usdPer1kOutput ?? 0.002;
-    this.timeoutMs = config.timeoutMs ?? 60_000;
+    this.timeoutMs = config.timeoutMs ?? 50_000;
   }
 
   private resolveKey(): { envName: string; value: string } | null {
@@ -145,6 +145,9 @@ export class OpenAICompatibleAdapter implements ProviderAdapter {
       };
       if (request.jsonMode) {
         bodyPayload.response_format = { type: "json_object" };
+      }
+      if (this.model === "x-ai/grok-4.7") {
+        bodyPayload.reasoning_effort = "low";
       }
 
       const res = await fetch(`${this.baseUrl}/chat/completions`, {
