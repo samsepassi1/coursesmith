@@ -270,9 +270,22 @@
           <div>
             <label class="field-label" for="model-select">Model</label>
             <select id="model-select" class="select-input">
-              <option value="gemini-3.5-flash-lite" selected>Gemini 3.5 Flash Lite</option>
-              <option value="google/gemini-3.5-flash">Gemini 3.5 Flash</option>
-              <option value="anthropic/claude-sonnet-5">Claude Sonnet 5</option>
+              <optgroup label="Gemini">
+                <option value="gemini-3.5-flash-lite" selected>Gemini 3.5 Flash Lite (Fast, default)</option>
+                <option value="google/gemini-3.1-flash-lite">Gemini 3.1 Flash Lite</option>
+                <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash Lite</option>
+                <option value="google/gemini-flash-lite-latest">Gemini Flash Lite (Latest)</option>
+                <option value="google/gemini-3.5-flash">Gemini 3.5 Flash</option>
+                <option value="google/gemini-3.7-flash">Gemini 3.7 Flash</option>
+                <option value="google/gemini-3.8-flash">Gemini 3.8 Flash</option>
+                <option value="google/gemini-flash-latest">Gemini Flash (Latest)</option>
+                <option value="google/gemini-3-flash-preview">Gemini 3 Flash (Preview)</option>
+              </optgroup>
+              <optgroup label="Other Models">
+                <option value="anthropic/claude-sonnet-5">Claude Sonnet 5</option>
+                <option value="openai/gpt-5.5">GPT-5.5</option>
+                <option value="x-ai/grok-4.6">Grok 4.6</option>
+              </optgroup>
             </select>
           </div>
         </div>

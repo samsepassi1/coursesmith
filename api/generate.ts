@@ -4,15 +4,12 @@ import { join } from "node:path";
 import { runValidationGates } from "../src/gates/engine.js";
 import { generateCourse } from "../src/pipeline/generate.js";
 import { createDefaultAdapters } from "../src/providers/adapters.js";
+import { SELECTABLE_MODEL_IDS } from "../src/providers/models.js";
 import { ModelRoleRouter } from "../src/providers/router.js";
 import { renderCourseHtml } from "../src/renderer/static.js";
 
 const ALLOWED_LEVELS = new Set(["intro", "intermediate", "advanced"]);
-const ALLOWED_MODELS = new Set([
-  "gemini-3.5-flash-lite",
-  "google/gemini-3.5-flash",
-  "anthropic/claude-sonnet-5",
-]);
+const ALLOWED_MODELS = SELECTABLE_MODEL_IDS;
 
 export async function POST(request: Request): Promise<Response> {
   const startedAt = Date.now();

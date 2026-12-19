@@ -286,3 +286,15 @@ test("rendered course stamps cross-model reviewed badge when provenance.crossMod
   const html = renderCourseHtml(reviewed);
   assert.ok(html.includes("Cross-model reviewed"));
 });
+
+test("model dropdown in public/index.html lists every selectable Gemini/other model accepted by the API", async () => {
+  const { SELECTABLE_MODELS, SELECTABLE_MODEL_IDS, DEFAULT_SELECTABLE_MODEL } = await import("../src/index.js");
+  const html = readFileSync(join(process.cwd(), "public/index.html"), "utf8");
+  const select = html.slice(html.indexOf('<select id="model-select"'), html.indexOf("</select>", html.indexOf('<select id="model-select"')));
+  assert.ok(select.includes('<optgroup label="Gemini">'));
+  assert.ok(select.includes('<optgroup label="Other Models">'));
+  const ids = [...select.matchAll(/<option value="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(ids.sort(), [...SELECTABLE_MODEL_IDS].sort());
+  assert.ok(SELECTABLE_MODELS.filter((m) => m.group === "gemini").length >= 8);
+  assert.ok(SELECTABLE_MODEL_IDS.has(DEFAULT_SELECTABLE_MODEL));
+});
